@@ -1,0 +1,89 @@
+[
+  {
+    "id": "design",
+    "name": "Design",
+    "description": "UI inspiration, typography, spacing principles, and icon libraries.",
+    "icon": "palette",
+    "links": [
+      {
+        "id": "refactoring-ui",
+        "title": "Refactoring UI",
+        "url": "https://www.refactoringui.com/",
+        "description": "Practical visual design tips, spacing rules, and typography hierarchy for developers.",
+        "createdAt": "2026-11-28"
+      },
+      {
+        "id": "mobbin",
+        "title": "Mobbin",
+        "url": "https://mobbin.com/",
+        "description": "Curated mobile and web UI pattern library from real-world apps.",
+        "createdAt": "2026-11-27"
+      },
+      {
+        "id": "lucide-icons",
+        "title": "Lucide Icons",
+        "url": "https://lucide.dev/",
+        "description": "Crisp, consistent open-source icon library with clean geometric strokes.",
+        "createdAt": "2026-11-26"
+      },
+      {
+        "id": "figma",
+        "title": "Figma",
+        "url": "https://www.figma.com/",
+        "description": "Collaborative interface design and prototyping workspace.",
+        "createdAt": "2026-11-25"
+      }
+    ]
+  },
+  {
+    "id": "tech",
+    "name": "Tech",
+    "description": "Frameworks, component libraries, and official engineering docs.",
+    "icon": "code",
+    "links": [
+      {
+        "id": "shadcn-ui",
+        "title": "shadcn/ui",
+        "url": "https://ui.shadcn.com/",
+        "description": "Accessible, customizable UI primitives styled with Tailwind CSS.",
+        "createdAt": "2026-11-24"
+      },
+      {
+        "id": "nextjs-docs",
+        "title": "Next.js Documentation",
+        "url": "https://nextjs.org/docs",
+        "description": "Official App Router guides, caching patterns, and API reference.",
+        "createdAt": "2026-11-23"
+      },
+      {
+        "id": "laravel-docs",
+        "title": "Laravel Documentation",
+        "url": "https://laravel.com/docs",
+        "description": "Complete reference for Eloquent, queues, validation, and backend APIs.",
+        "createdAt": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "tools",
+    "name": "Tools",
+    "description": "Everyday productivity utilities for diagrams, notes, and shipping faster.",
+    "icon": "wrench",
+    "links": [
+      {
+        "id": "excalidraw",
+        "title": "Excalidraw",
+        "url": "https://excalidraw.com/",
+        "description": "Fast collaborative whiteboard for sketching architecture diagrams.",
+        "createdAt": "2026-11-21"
+      },
+      {
+        "id": "raycast",
+        "title": "Raycast",
+        "url": "https://www.raycast.com/",
+        "description": "Keyboard launcher and developer workflow shortcuts.",
+        "createdAt": "2026-11-20"
+      }
+    ]
+  }
+]
