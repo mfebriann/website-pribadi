@@ -19,11 +19,28 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (!project) {
-    return { title: "Project Not Found" };
+    return {
+      title: "Project Not Found",
+      robots: { index: false, follow: false },
+    };
   }
+  const canonicalPath = `/projects/${project.slug}`;
   return {
     title: project.title,
     description: project.shortDescription,
+    keywords: [project.category, ...project.techStack],
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      type: "website",
+      url: canonicalPath,
+      title: `${project.title} — Muhammad Febrian`,
+      description: project.shortDescription,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} — Muhammad Febrian`,
+      description: project.shortDescription,
+    },
   };
 }
 

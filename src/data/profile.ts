@@ -32,10 +32,10 @@ export const siteProfile = {
   location: "Jakarta, Indonesia",
   availability: "Open to interesting software projects & technical writing",
   socials: {
-    github: "https://github.com",
-    linkedin: "https://linkedin.com",
-    email: "mailto:hello@muhammadfebrian.dev",
-    emailDisplay: "hello@muhammadfebrian.dev",
+    github: "https://github.com/mfebriann",
+    linkedin: "https://www.linkedin.com/in/mfebriann/",
+    email: "mailto:muhammadfebriyan86@gmail.com",
+    emailDisplay: "muhammadfebriyan86@gmail.com",
   },
   experience: [
     {

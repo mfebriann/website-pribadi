@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: "Bookmarks",
   description:
     "Curated folders of design inspiration, developer tools, and helpful links.",
+  alternates: { canonical: "/bookmarks" },
+  openGraph: {
+    type: "website",
+    url: "/bookmarks",
+    title: "Bookmarks — Muhammad Febrian",
+    description:
+      "Curated folders of design inspiration, developer tools, and helpful links.",
+  },
 };
 
 async function BookmarksLoader() {

@@ -18,6 +18,14 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "About",
   description: `Learn more about ${siteProfile.name}, a Software Engineer based in Indonesia.`,
+  alternates: { canonical: "/about" },
+  openGraph: {
+    type: "profile",
+    url: "/about",
+    title: `About — ${siteProfile.name}`,
+    description: `Learn more about ${siteProfile.name}, a Software Engineer based in Indonesia.`,
+    images: ["/images/hero-desk.jpg"],
+  },
 };
 
 const iconMap = {

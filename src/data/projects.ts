@@ -42,7 +42,7 @@ export const projects: ProjectItem[] = [
       "Resident event calendar with RSVP reminders",
       "Fast offline-friendly caching for low-bandwidth connections",
     ],
-    repoUrl: "https://github.com",
+    repoUrl: "https://github.com/mfebriann",
   },
   {
     slug: "jakarta-motorcycle-rental",
@@ -92,7 +92,7 @@ export const projects: ProjectItem[] = [
       "Role-based permissions for finance, warehouse, and purchasing",
       "Exportable monthly summaries for accounting reconciliation",
     ],
-    repoUrl: "https://github.com",
+    repoUrl: "https://github.com/mfebriann",
   },
   {
     slug: "catat-uang-workspace",

@@ -12,12 +12,24 @@ export async function generateMetadata({
   const { folderId } = await params;
   const folder = await getBookmarkFolderById(folderId);
   if (!folder) {
-    return { title: "Folder Not Found" };
+    return {
+      title: "Folder Not Found",
+      robots: { index: false, follow: false },
+    };
   }
+  const canonicalPath = `/bookmarks/${folder.id}`;
+  const description =
+    folder.description || `Curated links inside the ${folder.name} folder.`;
   return {
     title: `${folder.name} Bookmarks`,
-    description:
-      folder.description || `Curated links inside the ${folder.name} folder.`,
+    description,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      type: "website",
+      url: canonicalPath,
+      title: `${folder.name} Bookmarks — Muhammad Febrian`,
+      description,
+    },
   };
 }
 

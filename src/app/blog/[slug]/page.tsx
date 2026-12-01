@@ -9,6 +9,7 @@ import { CoverImage } from "@/components/cover-image";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
 import { formatDisplayDate, getLanguageBadgeLabel } from "@/lib/blog-utils";
+import { getSiteUrl, toAbsoluteUrl } from "@/lib/site-url";
 import { siteProfile } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
@@ -20,11 +21,50 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) {
-    return { title: "Article Not Found" };
+    return {
+      title: "Article Not Found",
+      robots: { index: false, follow: false },
+    };
   }
+
+  const canonicalPath = `/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.excerpt,
+    keywords: [post.category, ...post.tags],
+    authors: [{ name: siteProfile.name }],
+    alternates: {
+      canonical: canonicalPath,
+    },
+    robots: post.published
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
+    openGraph: {
+      type: "article",
+      url: canonicalPath,
+      title: post.title,
+      description: post.excerpt,
+      siteName: siteProfile.name,
+      locale: post.language === "id" ? "id_ID" : "en_US",
+      publishedTime: post.date,
+      authors: [siteProfile.name],
+      section: post.category,
+      tags: post.tags,
+      images: [
+        {
+          url: post.coverImage,
+          width: 1200,
+          height: 675,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [post.coverImage],
+    },
   };
 }
 
@@ -46,9 +86,38 @@ async function BlogPostDetailContent({
   }
 
   const languageLabel = getLanguageBadgeLabel(post.language);
+  const articleUrl = toAbsoluteUrl(`/blog/${post.slug}`);
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    image: toAbsoluteUrl(post.coverImage),
+    datePublished: post.date,
+    dateModified: post.date,
+    inLanguage: post.language === "id" ? "id-ID" : "en-US",
+    articleSection: post.category,
+    keywords: post.tags.join(", "),
+    wordCount: post.wordCount,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    author: {
+      "@type": "Person",
+      name: siteProfile.name,
+      url: getSiteUrl(),
+    },
+  };
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link

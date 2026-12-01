@@ -7,6 +7,7 @@ import { getAllPosts, getPostBySlug } from "@/lib/blog";
 export const metadata: Metadata = {
   title: "Edit Article",
   description: "Edit and update an existing blog article.",
+  robots: { index: false, follow: false },
 };
 
 export async function generateStaticParams() {

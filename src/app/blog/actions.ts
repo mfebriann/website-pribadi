@@ -79,6 +79,7 @@ export async function savePostAction(
     updateTag("blog-posts");
     revalidatePath("/");
     revalidatePath("/blog");
+    revalidatePath("/sitemap.xml");
     revalidatePath(`/blog/${result.slug}`);
     if (payload.originalSlug && payload.originalSlug !== result.slug) {
       revalidatePath(`/blog/${payload.originalSlug}`);
@@ -103,6 +104,7 @@ export async function deletePostAction(
   updateTag("blog-posts");
   revalidatePath("/");
   revalidatePath("/blog");
+  revalidatePath("/sitemap.xml");
   revalidatePath(`/blog/${slug}`);
   return { ok: true };
 }

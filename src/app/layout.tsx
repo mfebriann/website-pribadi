@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { siteProfile } from "@/data/profile";
+import { getSiteUrl } from "@/lib/site-url";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -17,12 +18,48 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const defaultTitle = `${siteProfile.name} — ${siteProfile.role}`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${siteProfile.name} — ${siteProfile.role}`,
+    default: defaultTitle,
     template: `%s — ${siteProfile.name}`,
   },
   description: siteProfile.heroDescription,
+  authors: [{ name: siteProfile.name }],
+  creator: siteProfile.name,
+  keywords: [
+    siteProfile.name,
+    "Software Engineer",
+    "Next.js",
+    "React Native",
+    "Laravel",
+    "Portfolio",
+    "Blog",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: siteProfile.name,
+    title: defaultTitle,
+    description: siteProfile.heroDescription,
+    images: [
+      {
+        url: "/images/hero-desk.jpg",
+        width: 1200,
+        height: 900,
+        alt: `${siteProfile.name} — ${siteProfile.role}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: siteProfile.heroDescription,
+    images: ["/images/hero-desk.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

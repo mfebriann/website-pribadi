@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -22,7 +23,14 @@ import { siteProfile } from "@/data/profile";
 import { getFeaturedProjects } from "@/data/projects";
 import { getLatestPublishedPosts } from "@/lib/blog";
 import { getFeaturedBookmarkFolders } from "@/lib/bookmarks";
+import { getSiteUrl, toAbsoluteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const highlightIconMap = {
   code: Code2,
@@ -121,9 +129,26 @@ function BookmarksSkeleton() {
 
 export default function HomePage() {
   const featuredProjects = getFeaturedProjects();
+  const siteUrl = getSiteUrl();
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: siteProfile.name,
+    jobTitle: siteProfile.role,
+    description: siteProfile.heroDescription,
+    url: siteUrl,
+    image: toAbsoluteUrl("/images/hero-desk.jpg"),
+    sameAs: [siteProfile.socials.github, siteProfile.socials.linkedin],
+  };
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Hero Section */}
       <HeroMotion>
         <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:py-24">

@@ -7,6 +7,22 @@ export const metadata: Metadata = {
   title: "Blog",
   description:
     "Articles on software development, Laravel, React Native, Next.js, and developer workflows.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    type: "website",
+    url: "/blog",
+    title: "Blog — Muhammad Febrian",
+    description:
+      "Articles on software development, Laravel, React Native, Next.js, and developer workflows.",
+    images: ["/images/blog-claude-code.jpg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog — Muhammad Febrian",
+    description:
+      "Articles on software development, Laravel, React Native, Next.js, and developer workflows.",
+    images: ["/images/blog-claude-code.jpg"],
+  },
 };
 
 async function BlogListLoader() {

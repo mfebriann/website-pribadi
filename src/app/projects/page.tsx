@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: "Projects",
   description:
     "Selected web, mobile, and business software projects built by Muhammad Febrian.",
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    type: "website",
+    url: "/projects",
+    title: "Projects — Muhammad Febrian",
+    description:
+      "Selected web, mobile, and business software projects built by Muhammad Febrian.",
+  },
 };
 
 export default function ProjectsPage() {
