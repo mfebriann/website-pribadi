@@ -1,17 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site-url";
+import { getSiteOrigin } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getSiteUrl();
-
+  const origin = getSiteOrigin();
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/blog/write", "/blog/*/edit", "/api/"],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: { userAgent: "*", disallow: origin ? ["/api/"] : "/" },
+    sitemap: origin ? new URL("/sitemap.xml", origin).href : undefined,
   };
 }

@@ -1,86 +1,31 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { siteProfile } from "@/data/profile";
-import { getSiteUrl } from "@/lib/site-url";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import "@fontsource-variable/space-grotesk/wght.css";
+import "@/styles/globals.css";
+import { SiteHeader } from "@/components/ui/site-header";
+import { SiteFooter } from "@/components/ui/site-footer";
+import { profile, seo } from "@/data/portfolio";
+import { getSiteOrigin } from "@/lib/site";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const defaultTitle = `${siteProfile.name} — ${siteProfile.role}`;
+const origin = getSiteOrigin();
 
 export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: defaultTitle,
-    template: `%s — ${siteProfile.name}`,
-  },
-  description: siteProfile.heroDescription,
-  authors: [{ name: siteProfile.name }],
-  creator: siteProfile.name,
-  keywords: [
-    siteProfile.name,
-    "Software Engineer",
-    "Next.js",
-    "React Native",
-    "Laravel",
-    "Portfolio",
-    "Blog",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    siteName: siteProfile.name,
-    title: defaultTitle,
-    description: siteProfile.heroDescription,
-    images: [
-      {
-        url: "/images/hero-desk.jpg",
-        width: 1200,
-        height: 900,
-        alt: `${siteProfile.name} — ${siteProfile.role}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: defaultTitle,
-    description: siteProfile.heroDescription,
-    images: ["/images/hero-desk.jpg"],
-  },
+  metadataBase: origin ?? new URL("http://localhost:3000"),
+  title: { default: seo.title, template: `%s | ${profile.name}` },
+  description: seo.description,
+  robots: { index: Boolean(origin), follow: Boolean(origin) },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${geistMono.variable} h-full`}
-    >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <SiteHeader />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
-        </ThemeProvider>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body id="top" tabIndex={-1}>
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
       </body>
     </html>
   );

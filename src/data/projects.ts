@@ -1,128 +1,105 @@
-export type ProjectCategory = "Mobile App" | "E-commerce" | "Web App";
-
-export interface ProjectItem {
+export type Project = {
   slug: string;
   title: string;
-  category: ProjectCategory;
-  shortDescription: string;
-  fullDescription: string;
-  year: string;
-  role: string;
-  featured: boolean;
-  mockupType: "rt10" | "rental" | "erp" | "notes";
-  techStack: string[];
-  problem: string;
-  solution: string;
-  highlights: string[];
-  liveUrl?: string;
-  repoUrl?: string;
-}
+  category: string;
+  overview: string;
+  context?: string;
+  contribution: string;
+  highlights?: string[];
+  stack: string[];
+  featured?: boolean;
+  publicLink?: { href: string; label: string; note?: string };
+};
 
-export const projects: ProjectItem[] = [
+export const projects: Project[] = [
   {
-    slug: "rt-10-app",
-    title: "RT 10 App",
-    category: "Mobile App",
-    shortDescription:
-      "A community app for RT 10 residents, featuring announcements, events, and financial reports.",
-    fullDescription:
-      "RT 10 App helps neighborhood administrators and residents communicate clearly without scattered chat messages. Announcements, monthly dues transparency, event schedules, and citizen requests live in one calm mobile experience.",
-    year: "2025",
-    role: "Mobile & Backend Developer",
+    slug: "fyp-media",
+    title: "FYP Media",
+    category: "Digital media & talent platform",
+    overview: "FYP Media brings news, digital content, and talent information together in a single online platform.",
+    contribution: "I worked on the website using Laravel, Tailwind CSS, and Swiper.js, combining an editorial publishing experience with a dedicated talent section.",
+    highlights: ["Articles", "Talent section", "Responsive layout", "Interactive content presentation"],
+    stack: ["Laravel", "PHP", "Tailwind CSS", "Swiper.js"],
     featured: true,
-    mockupType: "rt10",
-    techStack: ["React Native", "TypeScript", "Laravel", "PostgreSQL", "Firebase"],
-    problem:
-      "Important neighborhood announcements and monthly cash-flow reports frequently got buried inside long WhatsApp threads, leaving residents unsure about event dates or payment status.",
-    solution:
-      "Built a lightweight React Native mobile application paired with a Laravel REST API so RT coordinators can publish structured notices, track monthly iuran transparency, and notify residents cleanly.",
-    highlights: [
-      "Real-time community announcements with read confirmations",
-      "Monthly financial ledger and transparent kas RT breakdown",
-      "Resident event calendar with RSVP reminders",
-      "Fast offline-friendly caching for low-bandwidth connections",
-    ],
-    repoUrl: "https://github.com/mfebriann",
+    publicLink: { href: "https://fypmedia.id/", label: "Visit FYP Media" },
   },
   {
-    slug: "jakarta-motorcycle-rental",
-    title: "Jakarta Motorcycle Rental",
-    category: "E-commerce",
-    shortDescription:
-      "A modern motorcycle rental platform with online booking and flexible options.",
-    fullDescription:
-      "A clean booking storefront built for travelers and daily commuters in Jakarta who want transparent pricing, real-time bike availability, and effortless pickup or delivery scheduling.",
-    year: "2025",
-    role: "Full-Stack Developer",
+    slug: "youtz-media",
+    title: "Youtz Media",
+    category: "Digital publishing platform & editorial automation",
+    overview: "Youtz Media is a digital news and content platform covering entertainment, technology, finance, lifestyle, and current affairs.",
+    context: "The public-facing site helps readers discover articles across multiple categories. An internal submission workflow supports the editorial team alongside the publishing platform.",
+    contribution: "I worked on the responsive publishing site using Laravel, Tailwind CSS, and Swiper.js. Our team also implemented an internal chatbot to support article submission and publishing.",
+    highlights: ["Responsive article layouts", "Category browsing", "Interactive navigation", "Internal article submission chatbot"],
+    stack: ["Laravel", "PHP", "Tailwind CSS", "Swiper.js"],
     featured: true,
-    mockupType: "rental",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Laravel API", "Midtrans"],
-    problem:
-      "Customers previously had to inquire manually across social media just to confirm scooter availability, helmet options, and deposit terms.",
-    solution:
-      "Designed an intuitive web platform with date-range availability filtering, clear daily/weekly rate breakdowns, and instant WhatsApp & online payment confirmation.",
-    highlights: [
-      "Instant fleet availability search by rental duration",
-      "Transparent pricing calculator with optional gear add-ons",
-      "Mobile-first booking flow designed for tourists on the go",
-      "Admin fleet calendar to prevent double bookings",
-    ],
-    liveUrl: "https://example.com",
+    publicLink: { href: "https://youtzmedia.id/", label: "Visit Youtz Media" },
   },
   {
-    slug: "lite-erp",
-    title: "Lite ERP",
-    category: "Web App",
-    shortDescription:
-      "An ERP system for business operations, including purchase, inventory, and more.",
-    fullDescription:
-      "Lite ERP strips away bloated enterprise complexity so growing SMEs can manage purchase orders, stock movements, supplier invoices, and sales analytics from a fast, clutter-free web workspace.",
-    year: "2024",
-    role: "Lead Full-Stack Engineer",
+    slug: "xrun-mobile",
+    title: "XRUN Mobile",
+    category: "Mobile application & digital wallet experience",
+    overview: "A React Native application developed for the XRUN ecosystem that included a digital wallet associated with XRUN’s cryptocurrency-based platform.",
+    context: "The project extended my work into cross-platform development for the XRUN ecosystem.",
+    contribution: "I worked on cross-platform mobile development with React Native, including the app’s digital wallet experience.",
+    highlights: ["Mobile interface", "Digital wallet for XRUN coin", "XRUN ecosystem integration"],
+    stack: ["React Native"],
     featured: true,
-    mockupType: "erp",
-    techStack: ["Laravel", "Next.js", "TypeScript", "MySQL", "Tailwind CSS"],
-    problem:
-      "Small distribution teams outgrew spreadsheets but found traditional ERP suites slow, intimidating, and overly expensive to maintain.",
-    solution:
-      "Created a focused operational dashboard unifying purchasing, warehouse stock adjustments, invoice tracking, and low-stock alerts with keyboard-friendly tables.",
-    highlights: [
-      "End-to-end purchase order to warehouse receiving workflow",
-      "Multi-warehouse stock ledger with audit trails",
-      "Role-based permissions for finance, warehouse, and purchasing",
-      "Exportable monthly summaries for accounting reconciliation",
-    ],
-    repoUrl: "https://github.com/mfebriann",
+    publicLink: { href: "https://play.google.com/store/apps/details?id=run.xrun.xrunapp", label: "View on Google Play", note: "This case study covers historical development. The current Google Play listing describes XRUN as a rewards app." },
   },
   {
-    slug: "catat-uang-workspace",
-    title: "CatatUang Minimal",
-    category: "Web App",
-    shortDescription:
-      "A distraction-free personal cashflow and budgeting tracker built for clarity and speed.",
-    fullDescription:
-      "Built out of a personal need for a quiet, spreadsheet-inspired expense tracker without noisy ads or complex financial jargon.",
-    year: "2024",
-    role: "Creator & Developer",
-    featured: false,
-    mockupType: "notes",
-    techStack: ["Next.js", "Tailwind CSS", "shadcn/ui", "SQLite"],
-    problem:
-      "Most budgeting apps overwhelm daily logging with gamification, charts nobody reads, and slow multi-step modals.",
-    solution:
-      "Crafted a fast keyboard-first transaction ledger with clean monthly category budgets and instant CSV export.",
-    highlights: [
-      "Sub-second entry logging with smart category presets",
-      "Clean monthly spending breakdown without chart bloat",
-      "Local-first export and backup in standard CSV",
-    ],
+    slug: "david-wijaya",
+    title: "David Wijaya",
+    category: "Personal branding & financial education platform",
+    overview: "A personal website bringing financial education, published articles, and interactive financial tools together in one place.",
+    context: "The goal was to make financial information and practical tools accessible through a clear, intuitive experience.",
+    contribution: "My work on the platform used Next.js and Tailwind CSS to bring the personal profile, published articles, financial calculators, and risk profiling experience together.",
+    highlights: ["Personal profile", "Article publishing", "Financial calculators", "Financial risk profiling", "Responsive interface"],
+    stack: ["Next.js", "React", "Tailwind CSS"],
+    publicLink: { href: "https://davidwijaya.com/", label: "Visit David Wijaya" },
+  },
+  {
+    slug: "xrun",
+    title: "XRUN",
+    category: "Web3 company profile",
+    overview: "A corporate website presenting XRUN’s identity, products, and services in the Web3 ecosystem.",
+    contribution: "I worked on the React.js site, translating XRUN’s technology-focused brand into a responsive online presence.",
+    highlights: ["Company profile", "Web3 brand presentation", "Product information"],
+    stack: ["React.js"],
+    publicLink: { href: "https://www.xrun.run/", label: "Visit XRUN" },
+  },
+  {
+    slug: "harly-law",
+    title: "Harly Law",
+    category: "Professional law firm website",
+    overview: "A corporate website introducing Harly Law and its legal services.",
+    contribution: "I worked on the WordPress site, which presents the firm’s profile, practice areas, and contact information in a structured format.",
+    highlights: ["Firm profile", "Legal services", "Contact information", "Responsive layout"],
+    stack: ["WordPress"],
+    publicLink: { href: "https://harlylaw.com/", label: "Visit Harly Law" },
+  },
+  {
+    slug: "mars-law-firm",
+    title: "Mars Law Firm",
+    category: "Legal services web platform",
+    overview: "A Laravel-based website introducing Mars Law Firm, its attorneys, and its legal services.",
+    contribution: "I worked on the web platform using Laravel and Tailwind CSS, with a focus on interface consistency, clarity, and usability.",
+    highlights: ["Practice areas", "Attorney profiles", "Articles and news"],
+    stack: ["Laravel", "PHP", "Tailwind CSS"],
+    publicLink: { href: "https://marslawfirmoffice.com/", label: "Visit Mars Law Firm" },
+  },
+  {
+    slug: "mcky-studio-labs",
+    title: "MCKY Studio Labs",
+    category: "Game studio corporate website",
+    overview: "A company profile website presenting the game development studio’s identity, creative direction, and work.",
+    contribution: "I worked on the component-based frontend using React, TypeScript, and Tailwind CSS.",
+    highlights: ["Studio profile", "Component-based frontend", "Responsive interface"],
+    stack: ["React", "TypeScript", "Tailwind CSS"],
+    publicLink: { href: "https://mckystudiolabs.com/", label: "Visit MCKY Studio Labs" },
   },
 ];
 
-export function getFeaturedProjects(): ProjectItem[] {
-  return projects.filter((project) => project.featured);
-}
-
-export function getProjectBySlug(slug: string): ProjectItem | undefined {
-  return projects.find((project) => project.slug === slug);
-}
+export const featuredProjects = projects.filter((project) => project.featured);
+export const additionalProjects = projects.filter((project) => !project.featured);
+export const projectPath = (slug: string) => `/work/${slug}`;

@@ -1,9 +1,2 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+# Repository instructions
+Build Muhammad Febrian's English-language portfolio. Read DESIGN.md, CONTENT.md, PROJECTS.md, EXPERIENCE.md, MOTION.md, REQUIREMENTS.md and ROADMAP.md before coding. Work only inside the selected workspace; inspect existing files and preserve user changes. Do not deploy, publish, install global tools or expose secrets without permission. Use Next.js, TypeScript, Tailwind CSS and GSAP. Prefer custom editorial components over default UI kits. Use available frontend-design or Impeccable guidance if installed; do not assume skills exist or install unreviewed plugins. Use official library documentation and Playwright/browser tools when available. Build, lint, typecheck, test and inspect actual screenshots at 1440, 768 and 390px; iterate on visual defects. Report commands, results and blockers truthfully. Never invent achievements, metrics, testimonials, responsibilities, contact details or project screenshots. Use explicit development placeholders for missing assets, not stock images pretending to be the owner or projects. Keep content centralized and editable. Respect reduced motion, keyboard navigation and mobile usability. Do not claim email delivery until confirmed by server. See PROMPT.md for kickoff.
