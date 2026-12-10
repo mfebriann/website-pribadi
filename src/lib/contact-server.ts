@@ -118,7 +118,7 @@ export function createResendSender(config: NonNullable<ReturnType<typeof getCont
         subject: "New portfolio inquiry",
         text: [
           `Name: ${inquiry.name}`, `Email: ${inquiry.email}`, `Project: ${inquiry.projectType}`,
-          `Budget: ${inquiry.budget || "Unspecified"}`, `Timeline: ${inquiry.timeline}`, "", inquiry.description,
+          `Timeline: ${inquiry.timeline}`, "", inquiry.description,
         ].join("\n"),
       }),
     });

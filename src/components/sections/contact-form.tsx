@@ -1,22 +1,22 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { budgets, contactMessages, contactSchema, projectTypes, timelines, type FieldErrors, type Inquiry } from "@/lib/contact-schema";
+import { contactMessages, contactSchema, projectTypes, timelines, type FieldErrors, type Inquiry } from "@/lib/contact-schema";
 import { z } from "zod";
 import { Mark } from "@/components/ui/mark";
 
 type Field = Exclude<keyof Inquiry, "companyWebsite">;
 
 function SelectField({
-  id, label, options, optional, fields,
-}: { id: Field; label: string; options: readonly string[]; optional?: boolean; fields: FieldErrors }) {
+  id, label, options, fields,
+}: { id: Field; label: string; options: readonly string[]; fields: FieldErrors }) {
   return (
     <div className="form-field">
-      <label htmlFor={id}>{label} {optional && <span>(optional)</span>}</label>
+      <label htmlFor={id}>{label}</label>
       <div className="form-select">
-        <select id={id} name={id} required={!optional} defaultValue=""
+        <select id={id} name={id} required defaultValue=""
           aria-invalid={Boolean(fields[id])} aria-describedby={fields[id] ? `${id}-error` : undefined}>
-          <option value="">{optional ? "Prefer not to say" : "Choose an option"}</option>
+          <option value="">Choose an option</option>
           {options.map((option) => <option key={option}>{option}</option>)}
         </select>
         <Mark name="chevron" />
@@ -102,7 +102,6 @@ export function ContactForm() {
           <FieldError id="email" fields={fields} />
         </div>
         <SelectField id="projectType" label="Project type" options={projectTypes} fields={fields} />
-        <SelectField id="budget" label="Estimated budget" options={budgets} fields={fields} optional />
         <SelectField id="timeline" label="Timeline" options={timelines} fields={fields} />
         <div className="form-field form-field--wide">
           <label htmlFor="description">Project description</label>

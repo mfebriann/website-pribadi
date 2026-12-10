@@ -4,7 +4,7 @@ import { contactMessages, type Inquiry } from "../src/lib/contact-schema";
 
 const inquiry = {
   name: "Portfolio Test", email: "test@example.com", projectType: "Website / web app",
-  budget: "", timeline: "Flexible", description: "A local test inquiry.",
+  timeline: "Flexible", description: "A local test inquiry.",
 } satisfies Inquiry;
 const request = (body: string) => new Request("http://localhost/api/contact", {
   method: "POST", headers: { "Content-Type": "application/json" }, body,
@@ -57,7 +57,9 @@ test("Resend adapter waits for a provider message ID and uses the sender as repl
   try {
     globalThis.fetch = async (input, options) => {
       expect(input).toBe("https://api.resend.com/emails");
-      expect(JSON.parse(String(options?.body))).toMatchObject({ reply_to: inquiry.email, to: ["to@example.com"] });
+      const message = JSON.parse(String(options?.body));
+      expect(message).toMatchObject({ reply_to: inquiry.email, to: ["to@example.com"] });
+      expect(message.text).not.toContain("Budget:");
       return Response.json({ id: "mock-message-id" });
     };
     expect(await sender(inquiry)).toBe(true);

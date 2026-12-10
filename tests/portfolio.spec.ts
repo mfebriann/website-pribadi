@@ -175,6 +175,7 @@ test("content and mobile navigation remain available before JavaScript", async (
 
 test("inquiry form validates, reports unavailable, and handles mocked delivery states", async ({ page }) => {
   await page.goto("/#contact");
+  await expect(page.getByLabel("Estimated budget")).toHaveCount(0);
   const send = page.getByRole("button", { name: "Send Project Inquiry" });
   await send.click();
   await expect(page.getByLabel("Name", { exact: true })).toBeFocused();

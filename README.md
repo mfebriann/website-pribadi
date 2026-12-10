@@ -56,7 +56,7 @@ The endpoint validates and bounds request bodies, checks a honeypot, and limits 
 - Confirmed project contributions and job duties, plus any engineering decisions or outcomes the owner wants to publish with evidence.
 - Evidence for experience before January 2022 if using the “over five years” copy.
 - CV file if a download is desired.
-- Contact budget bands and inquiry retention wording.
+- Inquiry retention wording.
 - Resend API key, verified sender address, and permission to run a live delivery test. The local destination address is configured.
 - Public domain, approved social preview image, and explicit deployment approval.
 - Explicit permission before linking to the Mars Law Firm panel.
