@@ -69,7 +69,7 @@ test("compact navigation scrolls through intermediate positions and reveals feat
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("navigation").getByRole("link", { name: "Work" }).click();
   await expect(page).toHaveURL(/#work$/);
-  await expect.poll(() => page.locator("#work").evaluate((work) => Math.round(work.getBoundingClientRect().top))).toBe(16);
+  await expect.poll(() => page.locator("#work").evaluate((work) => Math.round(work.getBoundingClientRect().top))).toBe(80);
   expect(Number(await page.locator("#work").getAttribute("data-steps"))).toBeGreaterThan(2);
   await expect(page.locator("#work")).toBeFocused();
   await figure.scrollIntoViewIfNeeded();
@@ -100,6 +100,27 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
     expect(detail.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   });
 }
+
+test("sticky header hides on scroll down and reveals on scroll up", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const header = page.locator("[data-header]");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.mouse.move(width / 2, 450);
+    await page.mouse.wheel(0, 520);
+    await expect(header).not.toBeInViewport();
+    await page.mouse.wheel(0, -40);
+    await expect(header).toBeInViewport({ ratio: 1 });
+    expect(await header.evaluate((node) => node.getBoundingClientRect().top)).toBe(0);
+
+    if (width === 390) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect(page.getByRole("navigation")).toBeInViewport();
+    }
+  }
+});
 
 test("mobile navigation, skip link, Escape, and toolkit work by keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

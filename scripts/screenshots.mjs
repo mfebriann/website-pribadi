@@ -52,9 +52,10 @@ try {
     if (width === 1440) {
       const region = page.locator("[data-featured-region]");
       const box = await region.boundingBox();
+      const pinInset = await page.locator("[data-header]").evaluate((header) => header.offsetHeight + 12);
       const widths = await page.locator("[data-featured-track]").evaluate((track) => [track.scrollWidth, track.clientWidth]);
       for (const position of [0, 1, 2]) {
-        await page.evaluate((y) => window.scrollTo(0, y), box.y - 36 + (widths[0] - widths[1]) * position / 2);
+        await page.evaluate((y) => window.scrollTo(0, y), box.y - pinInset + (widths[0] - widths[1]) * position / 2);
         await page.waitForTimeout(550);
         await page.screenshot({ path: `${folder}/featured-${position + 1}-1440.png` });
       }

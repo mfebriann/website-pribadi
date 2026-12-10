@@ -75,7 +75,7 @@ export function HomeMotion() {
           }
         },
         scrollTrigger: {
-          trigger: region, pin: panel, start: "top 36px", end: () => `+=${distance()}`,
+          trigger: region, pin: panel, start: () => `top ${(get("[data-header]")?.offsetHeight ?? 0) + 12}px`, end: () => `+=${distance()}`,
           scrub: 0.38, anticipatePin: 1, invalidateOnRefresh: true,
         },
       });

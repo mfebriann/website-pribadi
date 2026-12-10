@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -15,9 +15,40 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [menuPath, setMenuPath] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const pendingSection = useRef<string | null>(null);
   const open = menuPath === pathname;
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    let lastPosition = Math.max(0, window.scrollY);
+    let travel = 0;
+
+    const updateHeader = () => {
+      const position = Math.max(0, window.scrollY);
+      const delta = position - lastPosition;
+      lastPosition = position;
+
+      if (position <= header.offsetHeight) {
+        travel = 0;
+        header.removeAttribute("data-scroll-hidden");
+      } else if (delta !== 0) {
+        travel = Math.sign(travel) === Math.sign(delta) ? travel + delta : delta;
+        if (Math.abs(travel) >= 12) {
+          header.toggleAttribute("data-scroll-hidden", travel > 0);
+          travel = 0;
+        }
+      }
+    };
+
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateHeader);
+      header.removeAttribute("data-scroll-hidden");
+    };
+  }, [pathname]);
 
   useGSAP(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -32,7 +63,7 @@ export function SiteHeader() {
         return;
       }
       activeScroll = gsap.to(window, {
-        scrollTo: { y: section, offsetY: section.id === "top" ? 0 : 16, autoKill: true },
+        scrollTo: { y: section, offsetY: section.id === "top" ? 0 : (headerRef.current?.offsetHeight ?? 0) + 16, autoKill: true },
         duration: 0.95,
         ease: "power3.inOut",
       });
@@ -80,7 +111,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="site-header" data-header
+    <header ref={headerRef} className="site-header" data-header
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           closeMenu();
