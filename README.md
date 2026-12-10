@@ -44,7 +44,7 @@ Run `npm run screenshots` with a local server running. Set `SCREENSHOT_BASE_URL`
 
 ## Configure after owner approval
 
-GitHub Actions runs lint, type checking, the production build, and browser tests on pushes and pull requests to `main`. Automatic Git deployments are disabled in `vercel.json`. When ready to deploy, import this repository into Vercel with the Next.js preset and Node.js 22. Set the private environment variables, then enable Git deployments by changing `git.deploymentEnabled` to `true`. Vercel can then create previews for other branches and deploy the configured production branch.
+GitHub Actions runs lint, type checking, the production build, and browser tests on pushes and pull requests to `main`. Automatic Git deployments are enabled in `vercel.json`. Vercel builds the configured production branch for the live site and can build previews for other branches.
 
 Use `.env.example` as the template for missing values in `.env.local`, or add the values as private Vercel environment variables. Use the confirmed public origin for `SITE_URL`. That enables canonical URLs and the public sitemap. Vercel previews stay unindexed. Use a Resend API key, a destination address, and a sender address on a verified Resend domain to enable submissions.
 
