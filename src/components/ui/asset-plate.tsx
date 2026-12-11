@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { assets } from "@/data/assets";
 import { profile } from "@/data/portfolio";
 import type { Project } from "@/data/projects";
@@ -23,6 +24,9 @@ export function PortraitPlate({ variant }: { variant: "hero" | "about" }) {
 export function ProjectPlate({ project, index, preview }: { project: Project; index?: number; preview?: boolean }) {
   const asset = assets.projects[project.slug];
   const portrait = asset?.layout === "portrait";
+  const mediaStyle = portrait && typeof asset.src !== "string"
+    ? { "--portrait-ratio": asset.src.width / asset.src.height } as CSSProperties
+    : undefined;
   const tone = project.slug === "david-wijaya" ? "linen" : project.slug === "xrun-mobile" ? "moss" : "charcoal";
   const sizes = portrait ? "(max-width: 767px) 270px, 320px"
     : preview ? "(min-width: 1080px) 23vw, 1px" : "(max-width: 767px) calc(100vw - 40px), (min-width: 1620px) 1440px, 90vw";
@@ -30,7 +34,7 @@ export function ProjectPlate({ project, index, preview }: { project: Project; in
     <figure className={`project-plate project-plate--${tone} ${asset ? "has-image" : ""} ${portrait ? "project-plate--portrait" : ""}`}>
       {asset ? (
         <>
-          <div className="project-plate__media">
+          <div className="project-plate__media" style={mediaStyle}>
             <Image src={asset.src} alt={asset.alt} fill sizes={sizes}
               placeholder={typeof asset.src === "object" && asset.src.blurDataURL ? "blur" : "empty"}
               style={{ objectPosition: asset.position }} />

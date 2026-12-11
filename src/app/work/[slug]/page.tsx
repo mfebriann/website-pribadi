@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ProjectPlate } from "@/components/ui/asset-plate";
 import { Mark } from "@/components/ui/mark";
 import { profile } from "@/data/portfolio";
-import { projectPath, projects } from "@/data/projects";
+import { projectPath, projects, projectsPath } from "@/data/projects";
 import { getSiteOrigin } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -39,7 +39,7 @@ export default async function ProjectPage({ params }: PageProps) {
     <main id="main-content" className="case-study" tabIndex={-1}>
       <article className="shell">
         <div className="case-heading">
-          <Link className="case-back text-link" href="/#work"><Mark name="back" /> Selected work</Link>
+          <Link className="case-back text-link" href={projectsPath}><Mark name="back" /> All projects</Link>
           <p className="micro case-category">{project.category}</p>
           <h1 className="display">{project.title}<span>.</span></h1>
           <p className="case-overview">{project.overview}</p>

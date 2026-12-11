@@ -1,5 +1,5 @@
 # Project catalog
-Use stable slugs and dedicated case study pages. Featured order is approved: FYP Media, Youtz Media, XRUN Mobile. Remaining five in editorial list. Descriptions are based on owner-provided details; verify current public pages and exact contribution before publication. Do not infer metrics or ownership. Case study structure: overview, problem/context, contribution, features, stack, engineering decisions/challenges (only when confirmed), visuals, outcome (only verified), live link. Omit unknown sections rather than fabricate.
+Use stable slugs and dedicated case study pages. Featured order is approved: FYP Media, Youtz Media, XRUN Mobile. Five additional projects appear in the homepage editorial list. The Projects catalog also includes Pokémon Pokédex, Random Anime Quote, Linktri, Kumpulan Pertemanan Bot and Youtz Media Bot. Maintain the complete catalog in `src/data/projects.ts`. Descriptions are based on owner-provided details; verify current public pages and exact contribution before publication. Do not infer metrics or ownership. Case study structure: overview, problem/context, contribution, features, stack, engineering decisions/challenges (only when confirmed), visuals, outcome (only verified), live link. Omit unknown sections rather than fabricate.
 
 ## Youtz Media — Featured
 URL: https://youtzmedia.id/

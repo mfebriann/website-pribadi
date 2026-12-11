@@ -11,7 +11,7 @@ export type Project = {
   publicLink?: { href: string; label: string; note?: string };
 };
 
-export const projects: Project[] = [
+export const homepageProjects: Project[] = [
   {
     slug: "fyp-media",
     title: "FYP Media",
@@ -100,6 +100,63 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = projects.filter((project) => project.featured);
-export const additionalProjects = projects.filter((project) => !project.featured);
+export const archiveProjects: Project[] = [
+  {
+    slug: "pokemon-pokedek",
+    title: "Pokémon Pokédex",
+    category: "Interactive web app",
+    overview: "A browser-based Pokédex for browsing and looking up Pokémon.",
+    contribution: "I built the browser interface for exploring the Pokédex and finding Pokémon by name.",
+    highlights: ["Pokémon browsing", "Name lookup"],
+    stack: ["HTML", "CSS", "JavaScript", "PokéAPI"],
+    publicLink: { href: "https://mfebriann.github.io/pokemon-pokedek/", label: "Open the Pokédex" },
+  },
+  {
+    slug: "random-anime-quote",
+    title: "Random Anime Quote",
+    category: "Interactive web app",
+    overview: "A web app for choosing an anime and discovering a random quote from it.",
+    contribution: "I built the interface for finding a series and requesting a quote from the selected anime.",
+    highlights: ["Anime search", "Random quote selection"],
+    stack: ["HTML", "CSS", "JavaScript", "Katanime API"],
+    publicLink: { href: "https://mfebriann.github.io/random-anime-quote/", label: "Open Random Anime Quote" },
+  },
+  {
+    slug: "linktri",
+    title: "Linktri",
+    category: "Personal links page",
+    overview: "A compact profile page that brings my personal links together.",
+    contribution: "I built the profile page to give visitors a single place to find my links.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    publicLink: { href: "https://linktri-ten.vercel.app/", label: "Visit Linktri" },
+  },
+  {
+    slug: "kumpulan-pertemanan-bot",
+    title: "Kumpulan Pertemanan Bot",
+    category: "Telegram moderation bot",
+    overview: "A Python Telegram bot that coordinates moderation across five groups I manage.",
+    context: "The groups needed a way to apply a moderation decision across all five chats from one place.",
+    contribution: "I built the bot to apply a global ban across the five groups and added cross-group mute and blacklist commands.",
+    highlights: [
+      "Global bans across five groups with .gban",
+      "Cross-group mute and blacklist commands with .gmute and .gblacklist",
+      "Bot-account detection when a new member joins",
+    ],
+    stack: ["Python", "Telegram"],
+  },
+  {
+    slug: "youtz-media-bot",
+    title: "Youtz Media Bot",
+    category: "Telegram publishing bot",
+    overview: "A Telegram bot that starts the Youtz Media publishing workflow from a Google Docs link prepared by the copywriting team.",
+    contribution: "I built the bot so the team could start an upload for its Instagram publishing workflow using the link to the prepared draft.",
+    highlights: ["Google Docs link input", "Article upload for the Instagram publishing workflow"],
+    stack: ["Telegram", "Google Docs", "Instagram"],
+  },
+];
+
+export const projects = [...homepageProjects, ...archiveProjects];
+export const featuredProjects = homepageProjects.filter((project) => project.featured);
+export const additionalProjects = homepageProjects.filter((project) => !project.featured);
+export const projectsPath = "/projects";
 export const projectPath = (slug: string) => `/work/${slug}`;

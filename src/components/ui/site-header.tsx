@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { navigation, profile } from "@/data/portfolio";
+import { projectsPath } from "@/data/projects";
 import { Mark } from "./mark";
 
 gsap.registerPlugin(useGSAP, ScrollToPlugin);
@@ -136,6 +137,9 @@ export function SiteHeader() {
                 closeMenu();
               }}>{label}</Link>
             ))}
+            <Link href={projectsPath} aria-current={pathname === projectsPath ? "page" : undefined} onClick={closeMenu}>
+              Projects
+            </Link>
           </div>
         </nav>
       </div>

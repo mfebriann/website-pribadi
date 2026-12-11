@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { projects } from "../src/data/projects";
+import { homepageProjects, projects } from "../src/data/projects";
 import { contactMessages } from "../src/lib/contact-schema";
 
 async function fillInquiry(page: Page) {
@@ -11,7 +11,8 @@ async function fillInquiry(page: Page) {
   await page.getByLabel("Project description").fill("A test inquiry from the browser.");
 }
 
-test("homepage and eight case studies render with metadata and safe links", async ({ page, request }) => {
+test("homepage selection, project catalog, and case studies render with safe links", async ({ page, request }) => {
+  test.setTimeout(60_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -29,19 +30,32 @@ test("homepage and eight case studies render with metadata and safe links", asyn
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("<loc>");
   const caseLinks = await page.locator('#work a[href^="/work/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  expect(caseLinks).toEqual(projects.map(({ slug }) => `/work/${slug}`));
+  expect(caseLinks).toEqual(homepageProjects.map(({ slug }) => `/work/${slug}`));
+  await page.getByRole("link", { name: "View all projects" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page).toHaveTitle("Projects | Muhammad Febrian");
+  const catalogLinks = await page.locator(".catalog-row").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(catalogLinks).toEqual(projects.map(({ slug }) => `/work/${slug}`));
+  await page.getByRole("link", { name: "Kumpulan Pertemanan Bot" }).click();
+  await expect(page).toHaveURL(/\/work\/kumpulan-pertemanan-bot$/);
+  await page.getByRole("link", { name: "All projects", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
 
   for (const { slug, title, publicLink } of projects) {
     expect((await page.goto(`/work/${slug}`))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${title}.`);
     await expect(page).toHaveTitle(`${title} | Muhammad Febrian`);
     const plate = page.locator(".case-study .project-plate");
-    const screenshot = plate.getByRole("img");
-    await expect(screenshot).toHaveAttribute("alt", /.+/);
-    await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    if (["pokemon-pokedek", "random-anime-quote", "linktri"].includes(slug)) {
+      await expect(plate.locator("figcaption")).toHaveText("Project image placeholder");
+    } else {
+      const screenshot = plate.getByRole("img");
+      await expect(screenshot).toHaveAttribute("alt", /.+/);
+      await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    }
     if (slug === "xrun-mobile") {
       await expect(plate.locator("figcaption")).toHaveText("XRUN Mobile sign-in screen");
-      await expect(screenshot).toHaveCSS("object-fit", "contain");
+      await expect(plate.getByRole("img")).toHaveCSS("object-fit", "contain");
     }
     if (publicLink) await expect(page.getByRole("link", { name: publicLink.label })).toHaveAttribute("href", publicLink.href);
     if (slug === "mars-law-firm") await expect(page.locator('a[href*="/panel"]')).toHaveCount(0);
@@ -98,6 +112,10 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     const detail = await new AxeBuilder({ page }).analyze();
     expect(detail.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+    await page.goto("/projects");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const catalog = await new AxeBuilder({ page }).analyze();
+    expect(catalog.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   });
 }
 
@@ -171,7 +189,7 @@ test("pinned sequence follows keyboard focus, resizes, and cleans up across navi
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/work\/xrun-mobile$/);
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  await page.getByRole("link", { name: "Selected work", exact: true }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Work", exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator(".pin-spacer")).toHaveCount(1);
   await page.setViewportSize({ width: 768, height: 1024 });

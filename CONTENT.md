@@ -22,7 +22,7 @@ Scroll statement: Different industries. Different challenges. One engineering mi
 
 ## Selected Work
 A collection of web platforms, mobile applications, and digital experiences I've worked on across different industries. My work spans frontend development, backend systems, content platforms, and mobile applications.
-Featured: FYP Media, Youtz Media, XRUN Mobile. More Selected Work: remaining five. See PROJECTS.md.
+Featured: FYP Media, Youtz Media, XRUN Mobile. More Selected Work: five additional homepage projects. The Projects catalog lists all projects and links to their case studies. See PROJECTS.md.
 
 ## Experience — Built through experience.
 From crafting interfaces to developing complete applications, every role has shaped how I approach software engineering today.

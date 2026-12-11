@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { copy } from "@/data/portfolio";
-import { additionalProjects, featuredProjects, projectPath } from "@/data/projects";
+import { additionalProjects, featuredProjects, projectPath, projectsPath } from "@/data/projects";
 import { ProjectPlate } from "@/components/ui/asset-plate";
 import { Mark } from "@/components/ui/mark";
 
@@ -68,6 +68,9 @@ export function Work() {
                 <div className="work-preview__item" key={project.slug}><ProjectPlate project={project} preview /></div>
               ))}
             </div>
+          </div>
+          <div className="work-catalog-link">
+            <Link className="button button--dark" href={projectsPath}>View all projects</Link>
           </div>
         </div>
       </div>
