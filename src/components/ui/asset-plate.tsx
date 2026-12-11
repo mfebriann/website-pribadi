@@ -6,7 +6,7 @@ import type { Project } from "@/data/projects";
 export function PortraitPlate({ variant }: { variant: "hero" | "about" }) {
   const asset = variant === "hero" ? assets.portrait : assets.about ?? assets.portrait;
   return (
-    <figure className={`portrait-plate portrait-plate--${variant}`} data-portrait={variant}>
+    <figure className={`portrait-plate portrait-plate--${variant}${asset ? " has-image" : ""}`} data-portrait={variant}>
       <div className="portrait-plate__image">
         {asset && (
           <Image src={asset.src} alt={asset.alt} fill preload={variant === "hero"} sizes="(max-width: 767px) 94vw, (max-width: 1050px) 45vw, 560px"

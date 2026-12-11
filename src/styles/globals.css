@@ -129,6 +129,12 @@ button, select, summary { cursor: pointer; }
 }
 .portrait-plate--about .portrait-plate__image { inset: -12px 0; }
 .portrait-plate__image img { object-fit: cover; filter: grayscale(1); }
+@media (min-width: 768px) {
+  .portrait-plate--hero.has-image .portrait-plate__image::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgb(12 12 12 / .8), rgb(12 12 12 / .46) 37%, transparent 61%);
+  }
+}
 .portrait-plate__frame {
   position: absolute; inset: 8.5% 10% 11%;
   background: linear-gradient(#7c8071, #7c8071) center / 17px 1px no-repeat,

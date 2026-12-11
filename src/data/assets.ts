@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import muhammadFebrian from "@/assets/profile/muhammad-febrian.webp";
 import davidWijaya from "@/assets/projects/david-wijaya.webp";
 import fypMedia from "@/assets/projects/fyp-media.webp";
 import harlyLaw from "@/assets/projects/harly-law.webp";
@@ -22,6 +23,7 @@ export const assets: {
   about?: PortfolioImage;
   projects: Partial<Record<string, PortfolioImage>>;
 } = {
+  portrait: { src: muhammadFebrian, alt: "Portrait of Muhammad Febrian", position: "center 22%" },
   projects: {
     "youtz-media": { src: youtzMedia, alt: "Youtz Media homepage with category navigation and a featured news carousel." },
     "david-wijaya": { src: davidWijaya, alt: "David Wijaya’s homepage with his profile, portrait, and links to financial education tools." },
