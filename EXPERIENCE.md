@@ -4,12 +4,12 @@ Dates and titles transcribed from owner screenshots. Descriptions are conservati
 | Company | Role | Dates | Employment / location | Draft description |
 |---|---|---|---|---|
 | PT Sukses Kreasindo Sanjaya | Software Engineer | Apr 2026–Present | Contract; on-site; Jakarta, Indonesia | Built an enterprise resource planning (ERP) system for two flexible packaging companies in Indonesia using Laravel, React, and Inertia. |
-| DB Klik | Fullstack Developer | Jan 2026–Apr 2026 | Internship; remote; Indonesia | Worked with Laravel, PHP, and related web technologies. |
-| Youtz Media | Information Technology Web Developer | May 2025–Apr 2026 | Part-time; remote | Worked on digital publishing experiences and content-related workflows. |
-| XRUN LLC | Fullstack Developer | Sep 2022–May 2025 | Full-time; location not visible | Worked across web and mobile development within the XRUN ecosystem. |
-| Zalepik Studio | WordPress Developer | Aug 2022–Sep 2022 | Freelance; Indonesia | Delivered WordPress website development work. |
-| Youth Ranger Indonesia | Frontend Developer | Mar 2022–Aug 2022 | Employment type unspecified; Jakarta, Indonesia | Contributed to frontend development using HTML and CSS. |
-| Boosternesia Inc. | Frontend Developer | Jan 2022–Mar 2022 | Internship; Bandung, West Java, Indonesia | Gained early professional frontend development experience. |
+| DB Klik | Fullstack Developer | Jan 2026–Apr 2026 | Internship; remote; Indonesia | Developed an e-commerce operations portal using Laravel and MySQL to manage online transactions, product catalogs, inventory, and promotions. The portal also included reporting and analytics. |
+| Youtz Media | Information Technology Web Developer | May 2025–Apr 2026 | Part-time; remote | Designed the interface in Figma and built an article publishing website for young readers using Laravel, Tailwind CSS, and MySQL. |
+| XRUN LLC | Fullstack Developer | Sep 2022–May 2025 | Full-time; location not visible | Developed XRUN and MetaHint, cryptocurrency wallet apps for Android and iOS, using React Native. Also worked on Web3 projects and built a company profile website using PHP and Bootstrap. |
+| Zalepik Studio | WordPress Developer | Aug 2022–Sep 2022 | Freelance; Indonesia | Maintained a WordPress store for herbal remedies, fixed layout issues, and uploaded product listings. |
+| Youth Ranger Indonesia | Frontend Developer | Mar 2022–Aug 2022 | Employment type unspecified; Jakarta, Indonesia | Designed a youth-focused company profile website in Figma and built it using HTML and CSS. |
+| Boosternesia Inc. | Frontend Developer | Jan 2022–Mar 2022 | Internship; Bandung, West Java, Indonesia | Designed a website for English language courses in Figma and built it using HTML and CSS. |
 
 ## Engineering toolkit
 Frontend Engineering — Building responsive, interactive, and maintainable web interfaces: React.js, Next.js, TypeScript, Tailwind CSS, Bootstrap.
