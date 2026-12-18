@@ -7,6 +7,7 @@ export const profile = {
   familyName,
   role: "Software Engineer",
   location: "Jakarta, Indonesia",
+  cvUrl: "/documents/CV_Muhammad-Febrian.pdf",
   headline: "I Build What Matters.",
   introduction:
     "A Jakarta-based Software Engineer building web platforms, mobile applications, and digital products across industries since 2022.",
@@ -70,7 +71,7 @@ type Role = {
 export const experience: Role[] = [
   { company: "PT Sukses Kreasindo Sanjaya", title: "Software Engineer", dates: "Apr 2026–Present", context: "Contract · On-site · Jakarta, Indonesia", description: "Built an enterprise resource planning (ERP) system for two flexible packaging companies in Indonesia using Laravel, React, and Inertia.", current: true },
   { company: "DB Klik", title: "Fullstack Developer", dates: "Jan 2026–Apr 2026", context: "Internship · Remote · Indonesia", description: "Developed an e-commerce operations portal using Laravel and MySQL to manage online transactions, product catalogs, inventory, and promotions. The portal also included reporting and analytics." },
-  { company: "Youtz Media", title: "Information Technology Web Developer", dates: "May 2025–Apr 2026", context: "Part-time · Remote", description: "Designed the interface in Figma and built an article publishing website for young readers using Laravel, Tailwind CSS, and MySQL." },
+  { company: "Youtz Media", title: "Information Technology Web Developer", dates: "May 2025–Apr 2026", context: "Part-time · Remote", description: "Designed the interface in Figma and built an article publishing website for young readers using Laravel, Tailwind CSS, and MySQL. Built a Telegram chatbot for publishing articles to the site." },
   { company: "XRUN LLC", title: "Fullstack Developer", dates: "Sep 2022–May 2025", context: "Full-time", description: "Developed XRUN and MetaHint, cryptocurrency wallet apps for Android and iOS, using React Native. Also worked on Web3 projects and built a company profile website using PHP and Bootstrap." },
   { company: "Zalepik Studio", title: "WordPress Developer", dates: "Aug 2022–Sep 2022", context: "Freelance · Indonesia", description: "Maintained a WordPress store for herbal remedies, fixed layout issues, and uploaded product listings." },
   { company: "Youth Ranger Indonesia", title: "Frontend Developer", dates: "Mar 2022–Aug 2022", context: "Jakarta, Indonesia", description: "Designed a youth-focused company profile website in Figma and built it using HTML and CSS." },
