@@ -275,8 +275,6 @@ button, select, summary { cursor: pointer; }
 .experience-grid > div + div { grid-column: 3; }
 .experience-intro .section-title { font-size: clamp(2.85rem, 5.45vw, 5.8rem); }
 .experience-intro > p { max-width: 35ch; line-height: 1.65; color: var(--body-light); margin-top: 1.35rem; }
-.experience-cv { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1rem; }
-.experience-cv a { min-height: 44px; }
 .timeline { list-style: none; border-top: 1px solid var(--light-line); }
 .timeline li {
   display: grid; grid-template-columns: minmax(113px, 26%) minmax(0, 1fr); gap: 1rem;

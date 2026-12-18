@@ -140,6 +140,7 @@ export function SiteHeader() {
             <Link href={projectsPath} aria-current={pathname === projectsPath ? "page" : undefined} onClick={closeMenu}>
               Projects
             </Link>
+            <a href={profile.cvUrl} target="_blank" rel="noopener" aria-label="CV (opens in a new tab)" onClick={closeMenu}>CV</a>
           </div>
         </nav>
       </div>
