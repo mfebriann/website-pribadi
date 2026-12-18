@@ -68,7 +68,7 @@ type Role = {
 };
 
 export const experience: Role[] = [
-  { company: "PT Kreasindo Buana Abadi", title: "Software Engineer", dates: "Apr 2026–Present", context: "Contract · On-site · Jakarta, Indonesia", description: "Contributing to software development and application delivery.", current: true },
+  { company: "PT Sukses Kreasindo Sanjaya", title: "Software Engineer", dates: "Apr 2026–Present", context: "Contract · On-site · Jakarta, Indonesia", description: "Built an enterprise resource planning (ERP) system for two flexible packaging companies in Indonesia using Laravel, React, and Inertia.", current: true },
   { company: "DB Klik", title: "Fullstack Developer", dates: "Jan 2026–Apr 2026", context: "Internship · Remote · Indonesia", description: "Worked with Laravel, PHP, and related web technologies." },
   { company: "Youtz Media", title: "Information Technology Web Developer", dates: "May 2025–Apr 2026", context: "Part-time · Remote", description: "Worked on digital publishing experiences and content-related workflows." },
   { company: "XRUN LLC", title: "Fullstack Developer", dates: "Sep 2022–May 2025", context: "Full-time", description: "Worked across web and mobile development within the XRUN ecosystem." },

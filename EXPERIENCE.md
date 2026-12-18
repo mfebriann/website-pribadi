@@ -3,7 +3,7 @@ Dates and titles transcribed from owner screenshots. Descriptions are conservati
 
 | Company | Role | Dates | Employment / location | Draft description |
 |---|---|---|---|---|
-| PT Kreasindo Buana Abadi | Software Engineer | Apr 2026–Present | Contract; on-site; Jakarta, Indonesia | Contributing to software development and application delivery. |
+| PT Sukses Kreasindo Sanjaya | Software Engineer | Apr 2026–Present | Contract; on-site; Jakarta, Indonesia | Built an enterprise resource planning (ERP) system for two flexible packaging companies in Indonesia using Laravel, React, and Inertia. |
 | DB Klik | Fullstack Developer | Jan 2026–Apr 2026 | Internship; remote; Indonesia | Worked with Laravel, PHP, and related web technologies. |
 | Youtz Media | Information Technology Web Developer | May 2025–Apr 2026 | Part-time; remote | Worked on digital publishing experiences and content-related workflows. |
 | XRUN LLC | Fullstack Developer | Sep 2022–May 2025 | Full-time; location not visible | Worked across web and mobile development within the XRUN ecosystem. |
