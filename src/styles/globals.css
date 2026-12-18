@@ -86,6 +86,8 @@ button, select, summary { cursor: pointer; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; transition: color .2s; }
 .site-nav a:hover { color: var(--lime); }
 .site-nav a[aria-current="page"] { color: var(--lime); }
+.site-nav .nav-cv { padding-inline: 1.15rem; border-color: var(--lime); color: var(--lime); }
+.site-nav .nav-cv:hover { background: var(--lime); color: var(--ink); }
 .menu-toggle { display: none; }
 
 .hero-grid {
@@ -448,6 +450,8 @@ button, select, summary { cursor: pointer; }
   .site-nav a { min-height: 48px; padding-inline: .45rem; visibility: hidden; }
   .site-nav.is-open a { visibility: visible; }
   .site-nav a:focus-visible { outline-offset: -3px; }
+  .site-nav .nav-cv { margin-block: .25rem .5rem; }
+  .site-nav .nav-cv:focus-visible { outline-offset: 2px; }
   @media (scripting: none) {
     .site-nav {
       position: static; grid-column: 1 / -1; justify-self: stretch; grid-template-rows: 1fr;
