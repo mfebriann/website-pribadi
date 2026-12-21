@@ -1,6 +1,9 @@
 import { retrieve, type Answer } from "./portfolio-search";
 import { detectLanguage, type Language } from "./ask-language";
 
+const groqUrl = "https://api.groq.com/openai/v1/chat/completions";
+const defaultGroqModel = "openai/gpt-oss-20b";
+
 const instruction = [
   "You answer questions about software engineer Muhammad Febrian. Use only the supplied facts.",
   "Answer in one short sentence about Febrian. Keep exact names.",
@@ -24,25 +27,31 @@ function supported(text: string, context: string) {
 export async function askPortfolio(question: string, previous: string[], signal: AbortSignal, fallback?: Language): Promise<Answer> {
   const result = retrieve(question, previous, fallback);
   if (result.calculated) return result;
-  const url = process.env.ASK_CHAT_URL;
-  const model = process.env.ASK_MODEL;
+  const key = process.env.ASK_API_KEY?.trim();
+  const configuredUrl = process.env.ASK_CHAT_URL?.trim();
+  const useGroqDefault = process.env.VERCEL === "1" && Boolean(key) && !configuredUrl;
+  const url = configuredUrl || (useGroqDefault ? groqUrl : undefined);
+  const model = process.env.ASK_MODEL?.trim() || (url === groqUrl ? defaultGroqModel : undefined);
   // Keep exact contact details, profile facts and direct links intact.
   if (!url || !model || !result.sources.some(s => /^\/(work\/|#experience|#toolkit)/.test(s.href))) return result;
+  const groqGptOss = url === groqUrl && model.startsWith("openai/gpt-oss-");
+  const completionOptions = groqGptOss
+    ? { reasoning_effort: "low", include_reasoning: false, max_completion_tokens: 512 }
+    : { max_tokens: 130 };
   const languageRule = result.language === "id" ? " Respond in Bahasa Indonesia." : " Respond in English.";
   const context = [result.text, ...result.items.map(item => item.title + " — " + item.detail)].join("\n");
   try {
-    const key = process.env.ASK_API_KEY;
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(key && { Authorization: "Bearer " + key }) },
       body: JSON.stringify({
-        model, temperature: 0, max_tokens: 130,
+        model, temperature: 0, ...completionOptions,
         messages: [
           { role: "system", content: instruction + languageRule + (result.items.length ? " Write a brief introduction to the list." : "") },
           { role: "user", content: "Facts about Febrian:\n" + context + "\nQuestion: " + question },
         ],
       }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(groqGptOss ? 5000 : 15000)]),
       cache: "no-store",
     });
     if (!response.ok) return result;

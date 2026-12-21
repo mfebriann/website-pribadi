@@ -33,6 +33,20 @@ $env:ASK_MODEL = "portfolio"
 npm run dev
 ```
 
+### Hosted generation on Vercel
+
+Add `ASK_API_KEY` in the Vercel project settings to use the default Groq endpoint and model. Set the optional overrides below to choose a different endpoint or model.
+
+| Variable | Value |
+| --- | --- |
+| `ASK_CHAT_URL` | Optional. Defaults to `https://api.groq.com/openai/v1/chat/completions` on Vercel when a key is present |
+| `ASK_MODEL` | Optional for Groq. Defaults to `openai/gpt-oss-20b` |
+| `ASK_API_KEY` | API key from [Groq Console](https://console.groq.com/keys), saved as a Vercel Secret |
+
+Use Preview to test and Production for the live site. Deploy again in the selected environment after saving the variables. Ask Febrian uses the same portfolio retrieval and source links on Vercel. If Groq times out after five seconds, reaches its quota, or returns an unsupported answer, the site displays the matching portfolio excerpts.
+
+To verify hosted generation, open Ask Febrian and ask “Tell me about Youtz Media Bot.” Look for a reply labeled “Febrian AI” with the project source link. A reply labeled “Portfolio” uses the retrieved excerpts.
+
 The navbar switches between English and Indonesian. The browser stores the language preference in the portfolio-language cookie.
 
 ## Edit the portfolio

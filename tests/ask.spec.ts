@@ -2,6 +2,41 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { retrieve } from "../src/lib/portfolio-search";
 import { experienceDuration } from "../src/lib/experience-duration";
+import { askPortfolio } from "../src/lib/ask-server";
+
+test("Groq generation preserves portfolio sources and falls back when the free quota is exhausted", async () => {
+  const env = { ...process.env };
+  const fetchBefore = globalThis.fetch;
+  const question = "Tell me about Youtz Media Bot";
+  try {
+    process.env.VERCEL = "1";
+    delete process.env.ASK_CHAT_URL;
+    delete process.env.ASK_MODEL;
+    process.env.ASK_API_KEY = "test-key";
+    let requestBody;
+    let authorization;
+    let endpoint;
+    globalThis.fetch = async (url, options) => {
+      endpoint = url;
+      requestBody = JSON.parse(String(options?.body));
+      authorization = new Headers(options?.headers).get("Authorization");
+      return Response.json({ choices: [{ message: { content: "Youtz Media Bot is a Telegram publishing bot." } }] });
+    };
+    const ask = () => askPortfolio(question, [], new AbortController().signal);
+    const generated = await ask();
+    expect(endpoint).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(requestBody).toMatchObject({ model: "openai/gpt-oss-20b", reasoning_effort: "low", include_reasoning: false });
+    expect(authorization).toBe("Bearer test-key");
+    expect(generated.generated).toBe(true);
+    expect(generated.sources).toEqual(retrieve(question).sources);
+
+    globalThis.fetch = async () => new Response(null, { status: 429 });
+    expect(await ask()).toEqual(retrieve(question));
+  } finally {
+    globalThis.fetch = fetchBefore;
+    process.env = env;
+  }
+});
 
 test("career length counts overlapping months once and answers in the visitor’s language", () => {
   const dates = ["Jan 2022–Mar 2022", "Mar 2022–May 2022", "Jul 2022–Present", "Aug 2022–Sep 2022"];
