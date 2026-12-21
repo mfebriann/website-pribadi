@@ -7,6 +7,8 @@ export const profile = {
   familyName,
   role: "Software Engineer",
   location: "Jakarta, Indonesia",
+  email: "muhammadfebriyan86@gmail.com",
+  school: "SMK Negeri 54 Jakarta",
   cvUrl: "/documents/CV_Muhammad-Febrian.pdf",
   headline: "I Build What Matters.",
   introduction:

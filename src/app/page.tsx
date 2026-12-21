@@ -1,3 +1,4 @@
+import { siteLanguage } from "@/lib/site-language";
 import type { Metadata } from "next";
 import { HomeMotion } from "@/components/animations/home-motion";
 import { Intro } from "@/components/sections/intro";
@@ -17,13 +18,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: seo.ogTitle, description: seo.ogDescription },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const language = await siteLanguage();
+  const id = language === "id";
   return (
-    <main id="main-content" tabIndex={-1}>
-      <Intro />
-      <Work />
-      <Experience />
-      <Collaboration />
+    <main key={language} id="main-content" tabIndex={-1}>
+      <Intro id={id} />
+      <Work id={id} />
+      <Experience id={id} />
+      <Collaboration id={id} />
       <HomeMotion />
     </main>
   );

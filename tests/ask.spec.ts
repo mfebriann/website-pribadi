@@ -1,0 +1,134 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { retrieve } from "../src/lib/portfolio-search";
+import { experienceDuration } from "../src/lib/experience-duration";
+
+test("career length counts overlapping months once and answers in the visitor’s language", () => {
+  const dates = ["Jan 2022–Mar 2022", "Mar 2022–May 2022", "Jul 2022–Present", "Aug 2022–Sep 2022"];
+  const now = new Date("2023-03-01T00:00:00Z");
+  expect(experienceDuration(dates, "id", now)).toContain("1 tahun 1 bulan");
+  expect(experienceDuration(dates, "en", now)).toContain("1 year and 1 month");
+  const answer = retrieve("udah berapa tahun pengalamannya?", ["GitHub"]);
+  expect(answer.text).toContain("Januari 2022");
+  expect(answer.sources).toEqual([{ label: "Pengalaman", href: "/#experience" }]);
+  expect(retrieve("How many years of experience does Febrian have as a software engineer?").text).toContain("January 2022");
+  expect(retrieve("How long did Febrian work at DB Klik?").text).not.toContain("January 2022");
+  expect(retrieve("How many years of Rust experience does he have?").sources).toEqual([]);
+});
+
+test("search grounds answers in project or role data and abstains on missing facts", () => {
+  expect(retrieve("What projects has Febrian worked on?").sources.map(s => s.href)).toEqual([
+    "/work/fyp-media", "/work/youtz-media", "/work/xrun-mobile",
+  ]);
+  expect(retrieve("What did Febrian build at DB Klik?").text).toContain("MySQL");
+  expect(retrieve("Apa teknologi yang dipakai di XRUN Mobile?").text).toContain("React Native");
+  expect(retrieve("What was his role there?", ["DB Klik"]).text).toContain("Fullstack Developer");
+  expect(retrieve("What is his current role?").text).toContain("PT Sukses Kreasindo Sanjaya");
+  expect(retrieve("What is his salary?").sources).toEqual([]);
+  expect(retrieve("Which projects use Rust?").sources).toEqual([]);
+});
+
+test("profile and contact answers switch languages and preserve the public email", async ({ request }) => {
+  const ask = async (question: string, language: string) => {
+    const response = await request.post("/api/ask", { data: { question, language } });
+    expect(response.ok()).toBe(true);
+    return response.json();
+  };
+  const profile = await ask("Siapa Muhammad Febrian?", "en");
+  expect(profile.language).toBe("id");
+  expect(profile.text).toContain("berbasis di Jakarta");
+  expect(profile.sources[0].href).toBe("/#about");
+  const contact = await ask("What is his email address?", "id");
+  expect(contact.language).toBe("en");
+  expect(contact.text).toContain("muhammadfebriyan86@gmail.com");
+  expect(contact.sources[0].href).toBe("mailto:muhammadfebriyan86@gmail.com");
+  expect((await ask("Apa alamat emailnya?", "en")).text).toContain("Kirim email ke");
+  expect((await ask("CV?", "id")).text).toContain("mengunduh");
+  expect(retrieve("Apa latar belakang pendidikannya?").text).toContain("SMK Negeri 54 Jakarta");
+  expect(retrieve("Bagaimana pengalaman kerja Febrian?").items.length).toBeGreaterThan(0);
+  expect(retrieve("Berapa gaji Febrian?").text).toContain("belum tersedia");
+});
+
+test("Ask Febrian handles mobile chat, sources, minimize and reset", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const launcher = page.getByRole("button", { name: "Ask Febrian" });
+  await launcher.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("Explore projects").click();
+  await expect(dialog.getByRole("link", { name: "FYP Media" })).toHaveAttribute("href", "/work/fyp-media");
+  await expect(dialog.getByRole("link")).toHaveCount(3);
+  const report = await new AxeBuilder({ page }).include(".ask").analyze();
+  expect(report.violations.map(v => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(launcher).toBeFocused();
+  await launcher.click();
+  await expect(dialog.getByRole("link")).toHaveCount(3);
+  await dialog.getByRole("button", { name: "New chat" }).click();
+  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await dialog.getByRole("textbox").fill("Where can I contact Febrian?");
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/#contact");
+  await dialog.getByRole("button", { name: "Minimize chat" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("the navbar language applies to pages and the chat, and persists across tabs", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Bahasa Indonesia" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "id");
+  await expect(page.getByRole("link", { name: "Kontak", exact: true })).toBeVisible();
+  const audit = await new AxeBuilder({ page }).analyze();
+  expect(audit.violations.map(issue => issue.id)).toEqual([]);
+  await page.getByRole("link", { name: "Proyek", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Karya pilihan" })).toBeVisible();
+  await page.getByRole("link", { name: /FYP Media/ }).click();
+  await expect(page.getByText("Kontribusi saya")).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/");
+  await other.locator(".ask-launch").click();
+  await expect(other.getByRole("button", { name: "Jelajahi proyek" })).toBeVisible();
+  await other.keyboard.press("Escape");
+  await other.getByRole("button", { name: "English" }).click();
+  await expect(other.locator("html")).toHaveAttribute("lang", "en");
+  await expect(other.getByText("Explore My Work")).toBeVisible();
+});
+
+test("chat navigation stays in this tab and New chat clears shared history", async ({ page, context }) => {
+  await page.goto("/");
+  await page.locator(".ask-launch").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("How can I collaborate?").click();
+  await expect(dialog.getByRole("link", { name: "Contact" })).toBeVisible();
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("link", { name: "Contact" }).click();
+  await expect(page).toHaveURL(/\/#contact$/);
+  await expect(page.locator("#contact")).toBeInViewport();
+  expect(context.pages()).toHaveLength(1);
+  await page.reload();
+  await expect(dialog).toBeHidden();
+  const other = await context.newPage();
+  await other.goto("/projects");
+  await other.locator(".ask-launch").click();
+  await expect(other.getByRole("dialog").getByRole("link", { name: "Email" })).toBeVisible();
+  await other.getByRole("dialog").getByRole("link", { name: "Contact" }).click();
+  await expect(other).toHaveURL(/\/#contact$/);
+  await expect(other.locator("#contact")).toBeInViewport();
+  await other.locator(".ask-launch").click();
+  await page.locator(".ask-launch").click();
+  await other.getByRole("button", { name: "New chat" }).click();
+  await expect(dialog.getByText("Explore projects")).toBeVisible();
+  await page.reload();
+  await expect(dialog.getByText("Explore projects")).toBeVisible();
+});
+
+test("chat rejects invalid requests before retrieval", async ({ request }) => {
+  const invalid = await request.post("/api/ask", { data: { question: " ".repeat(401) } });
+  expect(invalid.status()).toBe(422);
+  const crossSite = await request.post("/api/ask", {
+    headers: { "sec-fetch-site": "cross-site" }, data: { question: "Hello" },
+  });
+  expect(crossSite.status()).toBe(403);
+});

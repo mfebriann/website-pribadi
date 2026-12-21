@@ -13,6 +13,28 @@ npm run dev
 
 Open the local URL printed by Next.js, usually `http://127.0.0.1:3000`. The contact form validates locally and reports unavailable submission until its server configuration is supplied.
 
+## Ask Febrian
+
+The chat endpoint searches the public TypeScript content by project, employer and keyword. It sends the current question and matching facts to a server-configured Chat Completions endpoint. Source URLs come from the portfolio. The browser shares saved replies across tabs through local storage until New chat clears them. Each tab remembers its panel state in session storage. Ratings stay in memory. A missing, slow or unsupported model response falls back to portfolio excerpts.
+
+Set `ASK_CHAT_URL` to the full completions URL, `ASK_MODEL` to the model name and `ASK_API_KEY` only when the endpoint needs one. These variables are server-only. The local preview uses Qwen2.5-0.5B-Instruct Q4_K_M with llama.cpp. Model files and binaries live under the ignored `artifacts/ask` directory on this machine.
+
+Start the model in one PowerShell terminal from the workspace root.
+
+```powershell
+.\artifacts\ask\llama\llama-server.exe -m artifacts/ask/qwen.gguf --host 127.0.0.1 --port 8097 -c 2048 -t 3 -np 1 --alias portfolio --no-webui --log-disable
+```
+
+In a second terminal, start the local site with generation enabled.
+
+```powershell
+$env:ASK_CHAT_URL = "http://127.0.0.1:8097/v1/chat/completions"
+$env:ASK_MODEL = "portfolio"
+npm run dev
+```
+
+The navbar switches between English and Indonesian. The browser stores the language preference in the portfolio-language cookie.
+
 ## Edit the portfolio
 
 | Location | Content |

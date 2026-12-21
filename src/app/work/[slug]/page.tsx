@@ -1,3 +1,5 @@
+import { siteLanguage } from "@/lib/site-language";
+import { projectId } from "@/data/indonesian";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,11 +10,6 @@ import { projectPath, projects, projectsPath } from "@/data/projects";
 import { getSiteOrigin } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -31,33 +28,34 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProjectPage({ params }: PageProps) {
   const { slug } = await params;
   const index = projects.findIndex((item) => item.slug === slug);
-  const project = projects[index];
-  if (!project) notFound();
+  if (index < 0) notFound();
+  const id = await siteLanguage() === "id";
+  const project = id ? projectId(projects[index]) : projects[index];
   const next = projects[(index + 1) % projects.length];
 
   return (
     <main id="main-content" className="case-study" tabIndex={-1}>
       <article className="shell">
         <div className="case-heading">
-          <Link className="case-back text-link" href={projectsPath}><Mark name="back" /> All projects</Link>
+          <Link className="case-back text-link" href={projectsPath}><Mark name="back" /> {id ? "Semua proyek" : "All projects"}</Link>
           <p className="micro case-category">{project.category}</p>
           <h1 className="display">{project.title}<span>.</span></h1>
           <p className="case-overview">{project.overview}</p>
         </div>
-        <ProjectPlate project={project} />
+        <ProjectPlate id={id} project={project} />
         <div className="case-content">
           <div className="case-copy">
-            {project.context && <section><h2 className="display">Context</h2><p>{project.context}</p></section>}
-            <section><h2 className="display">My contribution</h2><p>{project.contribution}</p></section>
+            {project.context && <section><h2 className="display">{id ? "Konteks" : "Context"}</h2><p>{project.context}</p></section>}
+            <section><h2 className="display">{id ? "Kontribusi saya" : "My contribution"}</h2><p>{project.contribution}</p></section>
             {project.highlights && (
               <section>
-                <h2 className="display">What it includes</h2>
+                <h2 className="display">{id ? "Fitur utama" : "What it includes"}</h2>
                 <ul>{project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
               </section>
             )}
           </div>
-          <aside className="case-sidebar" aria-label="Project details">
-            <h2 className="micro">Technology</h2>
+          <aside className="case-sidebar" aria-label={id ? "Detail proyek" : "Project details"}>
+            <h2 className="micro">{id ? "Teknologi" : "Technology"}</h2>
             <ul>{project.stack.map((tool) => <li key={tool}>{tool}</li>)}</ul>
             {project.publicLink && (
               <>
@@ -68,7 +66,7 @@ export default async function ProjectPage({ params }: PageProps) {
           </aside>
         </div>
         <Link className="case-next" href={projectPath(next.slug)}>
-          <span className="micro">Next project</span>
+          <span className="micro">{id ? "Proyek berikutnya" : "Next project"}</span>
           <span className="display">{next.title}</span>
           <Mark name="diagonal" />
         </Link>

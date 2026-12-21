@@ -81,7 +81,18 @@ button, select, summary { cursor: pointer; }
   font-family: var(--display); font-size: 2.65rem; line-height: 1; font-weight: 700; letter-spacing: -.115em;
 }
 .monogram span { color: var(--lime); }
-.site-nav { grid-column: 5 / -1; justify-self: end; }
+.language-switch {
+  display: flex; align-items: center; justify-self: end; grid-column: 12 / -1; grid-row: 1;
+  color: var(--muted); font: 500 .84rem var(--font-mono); gap: 2px;
+}
+.language-switch button { min-width: 32px; min-height: 44px; color: var(--paper); }
+.language-switch button[aria-pressed="true"] { color: var(--lime); }
+.language-switch button:hover { text-decoration: underline; text-underline-offset: 5px; }
+.site-nav { grid-column: 2 / 12; grid-row: 1; justify-self: end; margin-right: clamp(12px, 2vw, 32px); }
+@media (min-width: 768px) and (max-width: 1079px) {
+  .site-nav { margin-right: 40px; }
+  .site-nav .site-nav__links { gap: 1.1rem; }
+}
 .site-nav__links { display: flex; gap: clamp(1.1rem, 2.9vw, 3rem); align-items: center; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; transition: color .2s; }
 .site-nav a:hover { color: var(--lime); }
@@ -410,6 +421,8 @@ button, select, summary { cursor: pointer; }
 .not-found .button { margin-top: 1.5rem; }
 
 @media (max-width: 1079px) {
+  :lang(id) .contact .section-title { font-size: clamp(2.75rem, 5.8vw, 4rem); }
+  :lang(id) .toolkit .section-title { font-size: clamp(2.45rem, 5vw, 3.5rem); }
   .hero-grid { min-height: 580px; }
   .portrait-plate--hero { grid-column: 7 / -1; }
   .feature__details { grid-template-columns: minmax(0, 1fr) auto; }
@@ -426,7 +439,9 @@ button, select, summary { cursor: pointer; }
 
 @media (max-width: 767px) {
   :root { --header-height: 64px; }
-  .header-grid { grid-template-columns: 1fr auto; column-gap: 1rem; }
+  .header-grid { grid-template-columns: 1fr auto auto; column-gap: .75rem; }
+  .language-switch { grid-column: 2; }
+  .site-nav { margin-right: 0; grid-area: auto; }
   .monogram { font-size: 2.3rem; }
   .menu-toggle {
     display: grid; place-items: center; width: 44px; height: 44px; color: var(--paper);

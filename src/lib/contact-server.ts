@@ -1,56 +1,10 @@
 import { z } from "zod";
+import { createLimiter, readJson } from "./request-limits";
 import { contactMessages, contactSchema, type Inquiry } from "./contact-schema";
 
 type SendInquiry = (inquiry: Inquiry) => Promise<boolean>;
 
-const windowMs = 10 * 60_000;
-const maxPerClient = 5;
-const maxPerWindow = 80;
 const maxBodyBytes = 16 * 1024;
-
-function createLimiter(now: () => number) {
-  const clients = new Map<string, number>();
-  let windowEnd = 0;
-  let total = 0;
-
-  return (client: string) => {
-    const time = now();
-    if (time >= windowEnd) {
-      windowEnd = time + windowMs;
-      total = 0;
-      clients.clear();
-    }
-    const count = clients.get(client) ?? 0;
-    const retryAfter = total >= maxPerWindow || count >= maxPerClient ? Math.ceil((windowEnd - time) / 1000) : 0;
-    if (retryAfter > 0) return retryAfter;
-    clients.set(client, count + 1);
-    total += 1;
-    return 0;
-  };
-}
-
-async function readJson(request: Request) {
-  if (!request.body) throw new Error("Missing request body");
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let size = 0;
-  let text = "";
-  try {
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      size += chunk.value.byteLength;
-      if (size > maxBodyBytes) {
-        await reader.cancel();
-        throw new RangeError("Request body too large");
-      }
-      text += decoder.decode(chunk.value, { stream: true });
-    }
-    return JSON.parse(text + decoder.decode()) as unknown;
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 export function createContactHandler({
   send,
@@ -61,7 +15,7 @@ export function createContactHandler({
   clientKey?: (request: Request) => string;
   now?: () => number;
 }) {
-  const limit = createLimiter(now);
+  const limit = createLimiter(now, 10 * 60_000, 5, 80);
   return async (request: Request) => {
     const respond = (message: string, status: number) => Response.json({ message }, { status });
     if (request.headers.get("sec-fetch-site") === "cross-site") return respond(contactMessages.error, 403);
