@@ -7,6 +7,7 @@ const schema = z.object({
   question: z.string().trim().min(1).max(400),
   language: z.enum(["en", "id"]).optional(),
   previous: z.array(z.string().max(80)).max(3).default([]),
+  seen: z.array(z.string().max(80)).max(60).optional(),
 });
 const limit = createLimiter(Date.now, 60_000, 15, 100);
 
@@ -26,6 +27,6 @@ export async function POST(request: Request) {
   const ip = process.env.VERCEL === "1" && request.headers.get("x-vercel-forwarded-for")?.trim();
   const retry = limit(ip && isIP(ip) ? ip : "local");
   if (retry) return new Response(null, { status: 429, headers: { "Retry-After": String(retry) } });
-  const answer = await askPortfolio(input.data.question, input.data.previous, request.signal, input.data.language);
+  const answer = await askPortfolio(input.data.question, input.data.previous, request.signal, input.data.language, input.data.seen);
   return Response.json(answer, { headers: { "Cache-Control": "no-store" } });
 }

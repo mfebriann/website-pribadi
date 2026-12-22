@@ -9,7 +9,7 @@ const indonesian = new Set((
   "keahlian kemampuan teknologi proyek projek aplikasi portofolio bahasa pemrograman halo hai terima kasih gaji umur " +
   "perusahaan jabatan posisi bidang selama sejak lulusan riwayat karyanya perkenalkan kenalan " +
   "nama lengkap berikan ringkasan terbaru jelasin dikontak biodata udah udh sudah lama tahun bulan berpengalaman " +
-  "aja ngerjain dikerjain mengerjakan digarap garap bangun membangun nih sih deh bareng kolab magang"
+  "aja ngerjain dikerjain mengerjakan digarap garap bangun membangun nih sih deh bareng kolab magang selain apalagi lainnya"
 ).split(" "));
 
 const english = new Set((

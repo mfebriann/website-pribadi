@@ -108,6 +108,27 @@ test("toolkit selection keeps only relevant portfolio categories and preserves t
   }
 });
 
+test("alternative follow-ups exclude previously shown and explicitly named portfolio entries", async ({ request }) => {
+  const ask = async (question: string, previous: string[] = [], seen: string[] = []) => {
+    const response = await request.post("/api/ask", { data: { question, previous, seen } });
+    expect(response.ok()).toBe(true);
+    return response.json();
+  };
+  const erp = await ask("kalo project erp ada gak?");
+  expect(erp.sources[0].label).toBe("PT Sukses Kreasindo Sanjaya");
+  const projects = await ask("selain itu project apalagi?", [erp.sources[0].label]);
+  expect(projects.sources.map((source: { href: string }) => source.href)).toEqual([
+    "/work/fyp-media", "/work/youtz-media", "/work/xrun-mobile",
+  ]);
+  const firstTitles = projects.items.map((item: { title: string }) => item.title);
+  const next = await ask("Any more projects?", firstTitles, firstTitles);
+  expect(next.items[0].title).toBe("David Wijaya");
+  expect(next.items.every((item: { title: string }) => !firstTitles.includes(item.title))).toBe(true);
+  const roles = await ask("selain di sukses kreasindo sanjaya, kerja dimana lagi?");
+  expect(roles.items.map((item: { title: string }) => item.title)).toEqual(["DB Klik", "Youtz Media", "XRUN LLC"]);
+  expect(roles.sources).toEqual([{ label: "Pengalaman", href: "/#experience" }]);
+});
+
 test("career length counts overlapping months once and answers in the visitor’s language", () => {
   const dates = ["Jan 2022–Mar 2022", "Mar 2022–May 2022", "Jul 2022–Present", "Aug 2022–Sep 2022"];
   const now = new Date("2023-03-01T00:00:00Z");

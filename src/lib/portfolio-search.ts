@@ -11,6 +11,7 @@ export type Answer = {
   sources: Source[];
   generated: boolean;
   calculated?: boolean;
+  alternatives?: boolean;
   language: Language;
 };
 
@@ -117,7 +118,7 @@ function findMatches(query: string) {
 type Entry = typeof records[number];
 const toolkitQuestion = /\b(technologies|technology|tech|stack|skills|skill|tools|toolkit|frameworks|languages)\b/;
 
-export function retrieve(question: string, previous: string[] = [], fallback: Language = "en"): Answer {
+export function retrieve(question: string, previous: string[] = [], fallback: Language = "en", seen = previous): Answer {
   const language = detectLanguage(question, fallback);
   const id = language === "id";
   const choose = (en: string, indonesia: string) => id ? indonesia : en;
@@ -143,6 +144,28 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
     "Informasi itu belum tersedia di portofolio Febrian. Coba tanyakan proyek, keahlian, atau pengalaman kerjanya.",
   ), []);
   if (!canSearchPortfolio(question)) return unknown;
+
+  const asksForAlternatives = /\b(selain|apalagi|lainnya|apa lagi|yang lain|other (projects|work|roles|companies|jobs)|what else|any others|besides|apart from|excluding|another (projects|role|job)|more (projects|roles|companies|jobs))\b/.test(query);
+  if (asksForAlternatives) {
+    const mentioned = index.filter(({ name }) => {
+      // Company names are often written without their legal prefix.
+      const shortName = name.replace(/^pt /, "");
+      return (" " + query + " ").includes(" " + shortName + " ");
+    }).map(({ record }) => record);
+    const recent = previous.map(label => records.find(record => record.label === label)).find(Boolean);
+    const kind = /\b(projects|portfolio|case study|studi kasus)\b/.test(query) ? "project"
+      : /\b(work|worked|working|company|companies|experience|employers|roles|jobs|role|career)\b/.test(query) ? "role"
+      : mentioned[0]?.kind ?? recent?.kind;
+    if (kind) {
+      const excluded = new Set([...seen, ...previous, ...mentioned.map(record => record.label)]);
+      const remaining = records.filter(record => record.kind === kind && !excluded.has(record.label)).slice(0, 3);
+      const heading = kind === "project"
+        ? choose("Here are some other projects from Febrian’s portfolio.", "Berikut beberapa proyek lain dari portofolio Febrian.")
+        : choose("Here are some other roles from Febrian’s portfolio.", "Berikut beberapa pengalaman kerja Febrian lainnya.");
+      const exhausted = choose("I’ve shown all the other entries of this type from the portfolio.", "Semua entri lain untuk kategori ini sudah ditampilkan.");
+      return { ...(remaining.length ? list(remaining, heading) : answer(exhausted, [])), alternatives: true };
+    }
+  }
 
   const contact = /\b(contact|collaborate|collaboration|hire|reach|connect|email|hubungi|menghubungi|kerjasama|work sama|work together|berkolaborasi|mengontak|get in touch|work bareng|kolab|mengirim pesan|dihubungi|gmail)\b/.test(query);
   const biography = /\b(who is (muhammad|febrian|he)|who are you|siapa(kah)? (muhammad|febrian|kamu|dia)|about (muhammad|febrian|him)|tentang (muhammad|febrian|dia)|profil|profile|bio|yourself|perkenalkan|biodata|domisili|berdomisili|tinggal|lokasi|located|location|based|background|latar belakang|nama lengkap|full name|what does febrian do)\b/.test(query);

@@ -80,9 +80,9 @@ function supported(text: string, context: string) {
   return terms.every(term => connective.has(term.toLowerCase()) || allowed.has(term.toLowerCase()));
 }
 
-export async function askPortfolio(question: string, previous: string[], signal: AbortSignal, fallback?: Language): Promise<Answer> {
-  const result = retrieve(question, previous, fallback);
-  if (result.calculated) return result;
+export async function askPortfolio(question: string, previous: string[], signal: AbortSignal, fallback?: Language, seen?: string[]): Promise<Answer> {
+  const result = retrieve(question, previous, fallback, seen);
+  if (result.calculated || result.alternatives) return result;
   const key = process.env.ASK_API_KEY?.trim();
   const configuredUrl = process.env.ASK_CHAT_URL?.trim();
   const useGroqDefault = process.env.VERCEL === "1" && Boolean(key) && !configuredUrl;

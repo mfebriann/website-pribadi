@@ -146,10 +146,18 @@ export function AskFebrian({ language: siteLanguage }: { language: Language }) {
     setDraft("");
     input.current?.focus();
     try {
+      const seen = [...new Set(turns.flatMap(({ answer }) => [
+        ...(answer?.sources.map(source => source.label) ?? []),
+        ...(answer?.items.map(item => item.title) ?? []),
+      ]))].slice(-60);
+      const previous = [...new Set([
+        ...(last?.answer?.items.map(item => item.title) ?? []),
+        ...(last?.answer?.sources.map(source => source.label) ?? []),
+      ])].slice(0, 3);
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, language, previous: last?.answer?.sources.map(s => s.label) }),
+        body: JSON.stringify({ question, language, previous, seen }),
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
