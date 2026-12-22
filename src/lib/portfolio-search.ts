@@ -115,6 +115,7 @@ function findMatches(query: string) {
 }
 
 type Entry = typeof records[number];
+const toolkitQuestion = /\b(technologies|technology|tech|stack|skills|skill|tools|toolkit|frameworks|languages)\b/;
 
 export function retrieve(question: string, previous: string[] = [], fallback: Language = "en"): Answer {
   const language = detectLanguage(question, fallback);
@@ -186,7 +187,10 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
     if (current) return answer(current.label + " — " + summary(current) + ". " + (id ? current.detailId : current.text), [current]);
   }
   if (biography && !/\b(projects|work|company|experience|skills|technologies|tech|career|industries|industri|bidang)\b/.test(query)) return answer(intro, [about]);
-  const matches = findMatches(query);
+  const wantsToolkit = toolkitQuestion.test(query);
+  const projectScope = /\b(projects|case study|studi kasus)\b/.test(query) ||
+    index.some(({ name }) => (" " + query + " ").includes(" " + name + " "));
+  const matches = wantsToolkit && !projectScope ? [] : findMatches(query);
   if (!matches.length && /\b(it|that|there|those|its|them|this|itu|tersebut|more details|di sana|disana)\b/.test(query)) {
     matches.push(...records.filter(r => previous.includes(r.label)).slice(0, 3));
   }
@@ -209,7 +213,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
     return answer(choose("Febrian has worked in digital media, financial education, Web3, mobile applications and professional services.",
       "Febrian pernah bekerja di bidang media digital, edukasi keuangan, Web3, aplikasi mobile, dan jasa profesional."), [about]);
   }
-  if (/\b(technologies|technology|tech|stack|skills|skill|tools|toolkit|frameworks|languages)\b/.test(query)) {
+  if (wantsToolkit) {
     const groups = ["Pengembangan frontend", "Backend dan basis data", "Mobile dan CMS", "Alur kerja"];
     return answer(choose("Febrian’s toolkit covers web and mobile development.", "Febrian menggunakan teknologi berikut untuk pengembangan web dan mobile."),
       [{ label: choose("Toolkit", "Keahlian"), href: "/#toolkit" }],

@@ -76,6 +76,38 @@ test("semantic lookup uses portfolio evidence for unfamiliar phrasing in both la
   }
 });
 
+test("toolkit selection keeps only relevant portfolio categories and preserves their source", async () => {
+  const env = { ...process.env };
+  const fetchBefore = globalThis.fetch;
+  try {
+    process.env.ASK_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+    process.env.ASK_MODEL = "openai/gpt-oss-20b";
+    const signal = new AbortController().signal;
+    globalThis.fetch = async (_url, options) => {
+      const body = JSON.parse(String(options?.body));
+      const { question, categories } = JSON.parse(body.messages[1].content) as {
+        question: string; categories: { id: number; detail: string }[];
+      };
+      const ids = question.includes("whole toolkit") ? categories.map(category => category.id)
+        : categories.filter(category => category.detail.includes("MySQL")).map(category => category.id);
+      return Response.json({ choices: [{ message: { content: JSON.stringify(ids) } }] });
+    };
+    for (const [question, language, title] of [
+      ["Stack apa yang dipakai untuk menangani backend dan basis data?", "id", "Backend dan basis data"],
+      ["What tools does he use behind the interface for server logic and data storage?", "en", "Backend & Database"],
+    ]) {
+      const answer = await askPortfolio(question, [], signal);
+      expect(answer.language).toBe(language);
+      expect(answer.items).toEqual([{ title, detail: "Laravel, Node.js, MySQL" }]);
+      expect(answer.sources.map(source => source.href)).toEqual(["/#toolkit"]);
+    }
+    expect((await askPortfolio("Show me his whole toolkit", [], signal)).items).toHaveLength(4);
+  } finally {
+    globalThis.fetch = fetchBefore;
+    process.env = env;
+  }
+});
+
 test("career length counts overlapping months once and answers in the visitor’s language", () => {
   const dates = ["Jan 2022–Mar 2022", "Mar 2022–May 2022", "Jul 2022–Present", "Aug 2022–Sep 2022"];
   const now = new Date("2023-03-01T00:00:00Z");
