@@ -53,7 +53,8 @@ test("semantic lookup uses portfolio evidence for unfamiliar phrasing in both la
         question: string; entries: { id: number; text: string }[];
       };
       const entry = entries.find(entry => entry.text.startsWith("Youtz Media Bot —"));
-      const selection = question.includes("Jupiter") ? [9999] : [entry?.id];
+      const selection = question.includes("Jupiter") ? { exact: [9999], related: [] } :
+        question.includes("newsroom") ? { exact: [], related: [entry?.id] } : { exact: [entry?.id], related: [] };
       return Response.json({ choices: [{ message: { content: JSON.stringify(selection) } }] });
     };
     for (const [question, language, excerpt] of [
@@ -65,6 +66,7 @@ test("semantic lookup uses portfolio evidence for unfamiliar phrasing in both la
       const answer = await askPortfolio(question, [], signal);
       expect(answer.language).toBe(language);
       expect(answer.text).toContain(excerpt);
+      if (question.includes("newsroom")) expect(answer.text).toContain("A related example");
       expect(answer.sources).toEqual([{ label: "Youtz Media Bot", href: "/work/youtz-media-bot" }]);
     }
     expect((await askPortfolio("What is the weather on Jupiter?", [], signal)).sources).toEqual([]);
