@@ -83,7 +83,8 @@ const ignored = new Set(("a an the of for by his him she he my me i in on to at 
   "dengan saya nya ada ingin tahu mengenai kamu lu lo bisa jelaskan ceritakan tentang lebih detail itu tersebut dong sudah " +
   "nih sih ya deh jenis macam hasil dikerjakannya bikinan ciptaan buatkan beserta kasih dikasih " +
   "some any list are examples example have main featured recent as much was role been had profile based technology background " +
-  "created made completed delivered done shipped designed showcases briefly details them lately type types kind kinds").split(" "));
+  "created made completed delivered done shipped designed showcases briefly details them lately type types kind kinds " +
+  "make ready go live online something helped easier into").split(" "));
 
 const index = records.map(record => ({
   record,

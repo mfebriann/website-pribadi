@@ -58,6 +58,7 @@ test("semantic lookup uses portfolio evidence for unfamiliar phrasing in both la
     for (const [question, language, excerpt] of [
       ["Pernah bikin alat yang nyambungin naskah ke medsos?", "id", "tautan Google Docs"],
       ["Has he helped a newsroom get copy onto its feeds?", "en", "Google Docs link"],
+      ["Can he turn a writer’s manuscript into something ready to go live on socials?", "en", "Google Docs link"],
     ]) {
       expect(retrieve(question).sources).toEqual([]);
       const answer = await askPortfolio(question, [], signal);
