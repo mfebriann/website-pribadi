@@ -82,7 +82,9 @@ Run `npm run screenshots` with a local server running. Set `SCREENSHOT_BASE_URL`
 
 GitHub Actions runs lint, type checking, the production build, and browser tests on pushes and pull requests to `main`. Automatic Git deployments are enabled in `vercel.json`. Vercel builds the configured production branch for the live site and can build previews for other branches.
 
-Use `.env.example` as the template for missing values in `.env.local`, or add the values as private Vercel environment variables. Use the confirmed public origin for `SITE_URL`. That enables canonical URLs and the public sitemap. Vercel previews stay unindexed. Use a Resend API key, a destination address, and a sender address on a verified Resend domain to enable submissions.
+Use `.env.example` as the template for missing values in `.env.local`, or add the values as private Vercel environment variables. Vercel Production defaults to `https://mfebriann.com` for canonical URLs and the sitemap. Set `SITE_URL` to override the public origin. Vercel previews stay unindexed. Use a Resend API key, a destination address, and a sender address on a verified Resend domain to enable submissions.
+
+For Google Search Console, verify the URL-prefix property `https://mfebriann.com/` using the HTML file served from `public/`. Keep the verification file in place after verification and submit `https://mfebriann.com/sitemap.xml` in the Sitemaps report.
 
 The endpoint validates and bounds request bodies, checks a honeypot, and limits send attempts in each runtime instance. A successful submission requires a Resend message ID. The site stores no inquiry records and the integration uses the visitor’s email as the reply-to address. Inbox and email provider retention need owner confirmation. If abuse protection needs to apply across multiple Vercel instances, add rate limiting at the platform or shared storage before increasing traffic.
 
