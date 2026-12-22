@@ -145,7 +145,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   ), []);
   if (!canSearchPortfolio(question)) return unknown;
 
-  const asksForAlternatives = /\b(selain|apalagi|lainnya|apa lagi|yang lain|other (projects|work|roles|companies|jobs)|what else|any others|besides|apart from|excluding|another (projects|role|job)|more (projects|roles|companies|jobs))\b/.test(query);
+  const asksForAlternatives = /\b(selain|apalagi|lainnya|apa lagi|yang lain|lain lagi|projects lain|other (projects|work|roles|companies|jobs)|what else|any others|besides|apart from|excluding|another (projects|role|job)|more (projects|roles|companies|jobs))\b/.test(query);
   if (asksForAlternatives) {
     const mentioned = index.filter(({ name }) => {
       // Company names are often written without their legal prefix.
@@ -162,7 +162,9 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
       const heading = kind === "project"
         ? choose("Here are some other projects from Febrian’s portfolio.", "Berikut beberapa proyek lain dari portofolio Febrian.")
         : choose("Here are some other roles from Febrian’s portfolio.", "Berikut beberapa pengalaman kerja Febrian lainnya.");
-      const exhausted = choose("I’ve shown all the other entries of this type from the portfolio.", "Semua entri lain untuk kategori ini sudah ditampilkan.");
+      const exhausted = kind === "project"
+        ? choose("All portfolio projects have been shown.", "Semua proyek di portofolio sudah ditampilkan.")
+        : choose("All roles in the portfolio have been shown.", "Semua pengalaman kerja di portofolio sudah ditampilkan.");
       return { ...(remaining.length ? list(remaining, heading) : answer(exhausted, [])), alternatives: true };
     }
   }

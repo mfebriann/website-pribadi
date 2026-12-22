@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { retrieve } from "../src/lib/portfolio-search";
 import { experienceDuration } from "../src/lib/experience-duration";
 import { askPortfolio } from "../src/lib/ask-server";
+import { projects, projectPath } from "../src/data/projects";
 
 test("Groq generation preserves portfolio sources and falls back when the free quota is exhausted", async () => {
   const env = { ...process.env };
@@ -127,6 +128,26 @@ test("alternative follow-ups exclude previously shown and explicitly named portf
   const roles = await ask("selain di sukses kreasindo sanjaya, kerja dimana lagi?");
   expect(roles.items.map((item: { title: string }) => item.title)).toEqual(["DB Klik", "Youtz Media", "XRUN LLC"]);
   expect(roles.sources).toEqual([{ label: "Pengalaman", href: "/#experience" }]);
+});
+
+test("repeated requests for more projects cover the portfolio once and report exhaustion", () => {
+  for (const { question, language, exhausted } of [
+    { question: "ada proyek lain lagi?", language: "id", exhausted: "Semua proyek di portofolio sudah ditampilkan." },
+    { question: "Any more projects?", language: "en", exhausted: "All portfolio projects have been shown." },
+  ] as const) {
+    const seen: string[] = [];
+    const expected = projects.map(project => projectPath(project.slug));
+    for (let offset = 0; offset < expected.length; offset += 3) {
+      const answer = retrieve(question, seen.slice(-3), language, seen);
+      expect(answer.language).toBe(language);
+      expect(answer.sources.map(source => source.href)).toEqual(expected.slice(offset, offset + 3));
+      const titles = answer.items.map(item => item.title);
+      expect(titles.every(title => !seen.includes(title))).toBe(true);
+      seen.push(...titles);
+    }
+    expect(seen).toHaveLength(projects.length);
+    expect(retrieve(question, seen.slice(-3), language, seen)).toMatchObject({ text: exhausted, sources: [], items: [] });
+  }
 });
 
 test("career length counts overlapping months once and answers in the visitor’s language", () => {
