@@ -48,6 +48,7 @@ test("semantic lookup uses portfolio evidence for unfamiliar phrasing in both la
     const signal = new AbortController().signal;
     globalThis.fetch = async (_url, options) => {
       const body = JSON.parse(String(options?.body));
+      expect(body.reasoning_effort).toBe("medium");
       const { question, entries } = JSON.parse(body.messages[1].content) as {
         question: string; entries: { id: number; text: string }[];
       };
