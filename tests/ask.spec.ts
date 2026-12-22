@@ -38,6 +38,40 @@ test("Groq generation preserves portfolio sources and falls back when the free q
   }
 });
 
+test("semantic lookup uses portfolio evidence for unfamiliar phrasing in both languages", async () => {
+  const env = { ...process.env };
+  const fetchBefore = globalThis.fetch;
+  try {
+    process.env.ASK_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+    process.env.ASK_MODEL = "openai/gpt-oss-20b";
+    process.env.ASK_API_KEY = "test-key";
+    const signal = new AbortController().signal;
+    globalThis.fetch = async (_url, options) => {
+      const body = JSON.parse(String(options?.body));
+      const { question, entries } = JSON.parse(body.messages[1].content) as {
+        question: string; entries: { id: number; text: string }[];
+      };
+      const entry = entries.find(entry => entry.text.startsWith("Youtz Media Bot —"));
+      const selection = question.includes("Jupiter") ? [9999] : [entry?.id];
+      return Response.json({ choices: [{ message: { content: JSON.stringify(selection) } }] });
+    };
+    for (const [question, language, excerpt] of [
+      ["Pernah bikin alat yang nyambungin naskah ke medsos?", "id", "tautan Google Docs"],
+      ["Has he helped a newsroom get copy onto its feeds?", "en", "Google Docs link"],
+    ]) {
+      expect(retrieve(question).sources).toEqual([]);
+      const answer = await askPortfolio(question, [], signal);
+      expect(answer.language).toBe(language);
+      expect(answer.text).toContain(excerpt);
+      expect(answer.sources).toEqual([{ label: "Youtz Media Bot", href: "/work/youtz-media-bot" }]);
+    }
+    expect((await askPortfolio("What is the weather on Jupiter?", [], signal)).sources).toEqual([]);
+  } finally {
+    globalThis.fetch = fetchBefore;
+    process.env = env;
+  }
+});
+
 test("career length counts overlapping months once and answers in the visitor’s language", () => {
   const dates = ["Jan 2022–Mar 2022", "Mar 2022–May 2022", "Jul 2022–Present", "Aug 2022–Sep 2022"];
   const now = new Date("2023-03-01T00:00:00Z");

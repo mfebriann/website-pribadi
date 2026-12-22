@@ -63,9 +63,22 @@ function normalize(value: string) {
     .split(/\s+/).map(word => Object.hasOwn(aliases, word) ? aliases[word] : word).join(" ");
 }
 
+function searchQuery(question: string) {
+  return normalize(question.replace(/\b(kerja|karier|karir)nya\b/gi, "$1"))
+    .replace(/\bap saja\b/g, "apa saja")
+    .replace(/\b(e mail|emailnya|surel)\b/g, "email")
+    .replace(/\b(profil|kontak|pendidikan|sekolah|lokasi|teknologi|pekerjaan|linkedin|github|gitlab|menghubungi|hubungi|skill|alamat)nya\b/g, "$1");
+}
+
+export function canSearchPortfolio(question: string) {
+  const query = searchQuery(question);
+  const filtered = query.replace(/\b(address|alamat) email\b|\bemail (address|alamat)\b/g, "email");
+  return Boolean(query) && !/\b(salary|gaji|password|secret|instructions|prompt|ignore|address|age|married|religion|birthday|phone|revenue|budget|price|pricing|rates|umur|alamat|telepon|whatsapp|agama|lahir)\b/.test(filtered);
+}
+
 const ignored = new Set(("a an the of for by his him she he my me i in on to at with and is has did does do what which where who how when " +
   "can you tell show about more using used use uses built build worked developed febrian muhammad please give work projects " +
-  "experience skills tech stack technologies current currently latest now today terbaru see it there those that this " +
+  "experience skills tech stack technologies current currently latest now today terbaru see it its there those that this get onto " +
   "apa apakah bagaimana gimana saja yang di dan dari untuk pernah membuat dibuat punya pakai menggunakan dia many all most " +
   "dengan saya nya ada ingin tahu mengenai kamu lu lo bisa jelaskan ceritakan tentang lebih detail itu tersebut dong sudah " +
   "nih sih ya deh jenis macam hasil dikerjakannya bikinan ciptaan buatkan beserta kasih dikasih " +
@@ -106,10 +119,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   const language = detectLanguage(question, fallback);
   const id = language === "id";
   const choose = (en: string, indonesia: string) => id ? indonesia : en;
-  const query = normalize(question.replace(/\b(kerja|karier|karir)nya\b/gi, "$1"))
-    .replace(/\bap saja\b/g, "apa saja")
-    .replace(/\b(e mail|emailnya|surel)\b/g, "email")
-    .replace(/\b(profil|kontak|pendidikan|sekolah|lokasi|teknologi|pekerjaan|linkedin|github|gitlab|menghubungi|hubungi|skill|alamat)nya\b/g, "$1");
+  const query = searchQuery(question);
   const cv = { label: "CV", href: profile.cvUrl };
   const about = { label: choose("About", "Profil"), href: "/#about" };
 
@@ -130,8 +140,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
     "I couldn’t find that in Febrian’s portfolio. Try asking about a project, his skills or a role.",
     "Informasi itu belum tersedia di portofolio Febrian. Coba tanyakan proyek, keahlian, atau pengalaman kerjanya.",
   ), []);
-  const filtered = query.replace(/\b(address|alamat) email\b|\bemail (address|alamat)\b/g, "email");
-  if (!query || /\b(salary|gaji|password|secret|instructions|prompt|ignore|address|age|married|religion|birthday|phone|revenue|budget|price|pricing|rates|umur|alamat|telepon|whatsapp|agama|lahir)\b/.test(filtered)) return unknown;
+  if (!canSearchPortfolio(question)) return unknown;
 
   const contact = /\b(contact|collaborate|collaboration|hire|reach|connect|email|hubungi|menghubungi|kerjasama|work sama|work together|berkolaborasi|mengontak|get in touch|work bareng|kolab|mengirim pesan|dihubungi|gmail)\b/.test(query);
   const biography = /\b(who is (muhammad|febrian|he)|who are you|siapa(kah)? (muhammad|febrian|kamu|dia)|about (muhammad|febrian|him)|tentang (muhammad|febrian|dia)|profil|profile|bio|yourself|perkenalkan|biodata|domisili|berdomisili|tinggal|lokasi|located|location|based|background|latar belakang|nama lengkap|full name|what does febrian do)\b/.test(query);
@@ -217,4 +226,19 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
     return list(records.filter(r => r.kind === "project" && r.featured), choose("Here are three of Febrian’s featured projects.", "Berikut tiga proyek utama Febrian."));
   }
   return unknown;
+}
+
+const topics = {
+  en: ["projects", "roles", "skills", "about", "email", "education", "CV", "GitHub", "LinkedIn", "GitLab"],
+  id: ["proyek", "pengalaman", "keahlian", "profil", "email", "pendidikan", "CV", "GitHub", "LinkedIn", "GitLab"],
+};
+
+export function semanticSources(language: Language) {
+  const examples = records.map((record): Answer => ({
+    language, generated: false, items: [],
+    text: record.label + " — " + (record.kind === "role" ? (language === "id" ? record.summaryId : record.summary) + ". " : "") +
+      (language === "id" ? record.detailId : record.text),
+    sources: [{ label: record.label, href: record.href }],
+  }));
+  return [...examples, ...topics[language].map(topic => retrieve(topic, [], language))];
 }
