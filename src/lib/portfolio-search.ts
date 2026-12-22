@@ -40,6 +40,13 @@ const records = [
 ];
 
 const aliases: Record<string, string> = {
+  aja: "saja", udah: "sudah", udh: "sudah", bikin: "built", dibuatnya: "built",
+  ngerjain: "worked", dibuatkan: "built", mengerjakan: "worked", bangun: "built",
+  membangun: "built", garap: "worked", digarap: "worked", buat: "built", buatnya: "built",
+  karya: "projects", karyanya: "projects", proyeknya: "projects", projectnya: "projects",
+  portofolio: "portfolio", pengalamannya: "experience", magang: "internship",
+  keahliannya: "skills", skillset: "skills", kemampuanmu: "skills", stacknya: "stack",
+  dikontak: "dihubungi", contactable: "contact", surelnya: "email",
   karir: "career", karier: "career", kemampuan: "skills", pemrograman: "languages", perangkat: "tools",
   situs: "website", peran: "role", pekerjaan: "work", perusahaan: "company", bekerja: "work",
   kerjakan: "worked", dikerjakan: "worked", dibuat: "built", terbaru: "latest", utama: "featured",
@@ -60,8 +67,10 @@ const ignored = new Set(("a an the of for by his him she he my me i in on to at 
   "can you tell show about more using used use uses built build worked developed febrian muhammad please give work projects " +
   "experience skills tech stack technologies current currently latest now today terbaru see it there those that this " +
   "apa apakah bagaimana gimana saja yang di dan dari untuk pernah membuat dibuat punya pakai menggunakan dia many all most " +
-  "dengan saya nya ada ingin tahu mengenai kamu bisa jelaskan ceritakan tentang lebih detail itu tersebut dong sudah " +
-  "some any list are examples example have main featured recent as much was role been had profile based technology background").split(" "));
+  "dengan saya nya ada ingin tahu mengenai kamu lu lo bisa jelaskan ceritakan tentang lebih detail itu tersebut dong sudah " +
+  "nih sih ya deh jenis macam hasil dikerjakannya bikinan ciptaan buatkan beserta kasih dikasih " +
+  "some any list are examples example have main featured recent as much was role been had profile based technology background " +
+  "created made completed delivered done shipped designed showcases briefly details them lately type types kind kinds").split(" "));
 
 const index = records.map(record => ({
   record,
@@ -97,9 +106,10 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   const language = detectLanguage(question, fallback);
   const id = language === "id";
   const choose = (en: string, indonesia: string) => id ? indonesia : en;
-  const query = normalize(question.replace(/\b(pengalaman|kerja|karier|karir)nya\b/gi, "$1"))
+  const query = normalize(question.replace(/\b(kerja|karier|karir)nya\b/gi, "$1"))
+    .replace(/\bap saja\b/g, "apa saja")
     .replace(/\b(e mail|emailnya|surel)\b/g, "email")
-    .replace(/\b(profil|kontak|pendidikan|sekolah|pengalaman|lokasi|teknologi|keahlian|proyek|pekerjaan|linkedin|github|gitlab|menghubungi|hubungi|skill|alamat)nya\b/g, "$1");
+    .replace(/\b(profil|kontak|pendidikan|sekolah|lokasi|teknologi|pekerjaan|linkedin|github|gitlab|menghubungi|hubungi|skill|alamat)nya\b/g, "$1");
   const cv = { label: "CV", href: profile.cvUrl };
   const about = { label: choose("About", "Profil"), href: "/#about" };
 
@@ -123,7 +133,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   const filtered = query.replace(/\b(address|alamat) email\b|\bemail (address|alamat)\b/g, "email");
   if (!query || /\b(salary|gaji|password|secret|instructions|prompt|ignore|address|age|married|religion|birthday|phone|revenue|budget|price|pricing|rates|umur|alamat|telepon|whatsapp|agama|lahir)\b/.test(filtered)) return unknown;
 
-  const contact = /\b(contact|kontak|collaborate|collaboration|hire|reach|connect|email|hubungi|menghubungi|kerjasama|work sama|work together|berkolaborasi|mengontak|get in touch|kerja sama|mengirim pesan|dihubungi|gmail)\b/.test(query);
+  const contact = /\b(contact|collaborate|collaboration|hire|reach|connect|email|hubungi|menghubungi|kerjasama|work sama|work together|berkolaborasi|mengontak|get in touch|work bareng|kolab|mengirim pesan|dihubungi|gmail)\b/.test(query);
   const biography = /\b(who is (muhammad|febrian|he)|who are you|siapa(kah)? (muhammad|febrian|kamu|dia)|about (muhammad|febrian|him)|tentang (muhammad|febrian|dia)|profil|profile|bio|yourself|perkenalkan|biodata|domisili|berdomisili|tinggal|lokasi|located|location|based|background|latar belakang|nama lengkap|full name|what does febrian do)\b/.test(query);
   const intro = choose(
     profile.name + " is a " + profile.role + " based in " + profile.location + ". He has built web platforms and mobile apps since 2022, working across frontend and backend development.",
@@ -140,7 +150,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
       biography ? about : { label: "LinkedIn", href: profile.socials[0].url },
     ]);
   }
-  if (/\b(cv|resume)\b/.test(query)) return answer(choose(
+  if (/\b(cv|resume|curriculum vitae|daftar riwayat hidup)\b/.test(query)) return answer(choose(
     "Open Febrian’s CV below to read or download the PDF.", "Buka CV Febrian di bawah untuk membaca atau mengunduh PDF.",
   ), [cv]);
   const social = profile.socials.find(s => query.includes(s.label.toLowerCase()));
@@ -197,7 +207,7 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   }
   const keywords = query.split(" ").filter(word => word.length > 1 && !ignored.has(word));
   if (keywords.length && /\b(projects|experience|built)\b/.test(query) &&
-    !keywords.every(word => /^(career|jobs|professional|past|best|history|portfolio|companies|company|employment|roles|personal|development|software|engineering|explore|showcase|sebutkan|tampilkan|ceritakan|jelaskan|tentang|terbaik|riwayat|sudah|dimiliki|bisa|tolong)$/.test(word))) {
+    !keywords.every(word => /^(career|jobs|professional|past|best|history|portfolio|companies|company|employment|roles|personal|development|software|engineering|explore|showcase|sebutkan|tampilkan|terbaik|riwayat|dimiliki|tolong)$/.test(word))) {
     return unknown;
   }
   if (/\b(experience|career|employment|roles|companies|jobs|riwayat)\b/.test(query)) {

@@ -63,6 +63,32 @@ test("search grounds answers in project or role data and abstains on missing fac
   expect(retrieve("Which projects use Rust?").sources).toEqual([]);
 });
 
+test("project questions with conversational Indonesian get featured projects and sources", async ({ request }) => {
+  for (const question of [
+    "project yang dibuat ap aja?",
+    "project yang udah dibuat apa aja?",
+  ]) {
+    const response = await request.post("/api/ask", { data: { question, language: "en" } });
+    expect(response.ok()).toBe(true);
+    expect(await response.json()).toMatchObject({
+      language: "id",
+      items: [{ title: "FYP Media" }, { title: "Youtz Media" }, { title: "XRUN Mobile" }],
+      sources: [{ href: "/work/fyp-media" }, { href: "/work/youtz-media" }, { href: "/work/xrun-mobile" }],
+    });
+  }
+  expect(retrieve("Project Rust yang udah dibuat apa aja?").sources).toEqual([]);
+});
+
+test("common bilingual paraphrases route to the relevant portfolio sections", () => {
+  for (const question of ["Proyek apa aja yang lu bikin?", "Projectnya yang pernah digarap apa aja sih?", "What kinds of projects has he shipped?"]) {
+    expect(retrieve(question).items[0]?.title).toBe("FYP Media");
+  }
+  expect(retrieve("Stacknya apa nih?").sources[0]?.href).toBe("/#toolkit");
+  expect(retrieve("Gimana cara kolab bareng?").sources.some(source => source.href === "/#contact")).toBe(true);
+  expect(retrieve("Can I see your curriculum vitae?").sources[0]?.label).toBe("CV");
+  expect(retrieve("Project Laravel yang ngerjain apa aja?").sources[0]?.href).toBe("/work/fyp-media");
+});
+
 test("profile and contact answers switch languages and preserve the public email", async ({ request }) => {
   const ask = async (question: string, language: string) => {
     const response = await request.post("/api/ask", { data: { question, language } });
