@@ -215,9 +215,22 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   }
   if (wantsToolkit) {
     const groups = ["Pengembangan frontend", "Backend dan basis data", "Mobile dan CMS", "Alur kerja"];
-    return answer(choose("Febrian’s toolkit covers web and mobile development.", "Febrian menggunakan teknologi berikut untuk pengembangan web dan mobile."),
+    const categories = toolkit.map((group, index) => ({
+      title: id ? groups[index] : group.title,
+      detail: group.tools.join(", "),
+    }));
+    // Match explicit category names from the portfolio, including the equivalent title in either language.
+    const words = new Set(query.split(" "));
+    const named = categories.filter((_, index) => [toolkit[index].title, groups[index]].some(title => {
+      const terms = normalize(title).split(" ").filter(word => !ignored.has(word));
+      return terms.length > 0 && terms.every(word => words.has(word));
+    }));
+    const heading = named.length
+      ? choose("Here are the relevant technologies from Febrian’s toolkit.", "Ini teknologi yang relevan dari toolkit Febrian.")
+      : choose("Febrian’s toolkit covers web and mobile development.", "Febrian menggunakan teknologi berikut untuk pengembangan web dan mobile.");
+    return answer(heading,
       [{ label: choose("Toolkit", "Keahlian"), href: "/#toolkit" }],
-      toolkit.map((group, index) => ({ title: id ? groups[index] : group.title, detail: group.tools.join(", ") })));
+      named.length ? named : categories);
   }
   const keywords = query.split(" ").filter(word => word.length > 1 && !ignored.has(word));
   if (keywords.length && /\b(projects|experience|built)\b/.test(query) &&
