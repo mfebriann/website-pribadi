@@ -145,7 +145,10 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
   ), []);
   if (!canSearchPortfolio(question)) return unknown;
 
-  const asksForAlternatives = /\b(selain|apalagi|lainnya|apa lagi|yang lain|lain lagi|projects lain|other (projects|work|roles|companies|jobs)|what else|any others|besides|apart from|excluding|another (projects|role|job)|more (projects|roles|companies|jobs))\b/.test(query);
+  const asksWhereElse = /\b(where else|(?:di mana|dimana) lagi)\b/.test(query) &&
+    /\b(work|worked|working|company|companies|employer|employers)\b/.test(query);
+  const asksForAlternatives = asksWhereElse ||
+    /\b(selain|apalagi|lainnya|apa lagi|yang lain|lain lagi|projects lain|other (projects|work|roles|companies|jobs)|what else|any others|besides|apart from|excluding|another (projects|role|job)|more (projects|roles|companies|jobs))\b/.test(query);
   if (asksForAlternatives) {
     const mentioned = index.filter(({ name }) => {
       // Company names are often written without their legal prefix.
@@ -154,17 +157,21 @@ export function retrieve(question: string, previous: string[] = [], fallback: La
     }).map(({ record }) => record);
     const recent = previous.map(label => records.find(record => record.label === label)).find(Boolean);
     const kind = /\b(projects|portfolio|case study|studi kasus)\b/.test(query) ? "project"
-      : /\b(work|worked|working|company|companies|experience|employers|roles|jobs|role|career)\b/.test(query) ? "role"
+      : asksWhereElse || /\b(work|worked|working|company|companies|experience|employers|roles|jobs|role|career)\b/.test(query) ? "role"
       : mentioned[0]?.kind ?? recent?.kind;
     if (kind) {
       const excluded = new Set([...seen, ...previous, ...mentioned.map(record => record.label)]);
-      const remaining = records.filter(record => record.kind === kind && !excluded.has(record.label)).slice(0, 3);
+      const pastRolesOnly = kind === "role" && asksWhereElse;
+      const remaining = records.filter(record => record.kind === kind && !excluded.has(record.label) &&
+        !(pastRolesOnly && record.featured)).slice(0, 3);
       const heading = kind === "project"
         ? choose("Here are some other projects from Febrian’s portfolio.", "Berikut beberapa proyek lain dari portofolio Febrian.")
         : choose("Here are some other roles from Febrian’s portfolio.", "Berikut beberapa pengalaman kerja Febrian lainnya.");
       const exhausted = kind === "project"
         ? choose("All portfolio projects have been shown.", "Semua proyek di portofolio sudah ditampilkan.")
-        : choose("All roles in the portfolio have been shown.", "Semua pengalaman kerja di portofolio sudah ditampilkan.");
+        : pastRolesOnly
+          ? choose("All previous roles in the portfolio have been shown.", "Semua pekerjaan sebelumnya di portofolio sudah ditampilkan.")
+          : choose("All roles in the portfolio have been shown.", "Semua pengalaman kerja di portofolio sudah ditampilkan.");
       return { ...(remaining.length ? list(remaining, heading) : answer(exhausted, [])), alternatives: true };
     }
   }

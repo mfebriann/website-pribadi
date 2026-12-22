@@ -4,6 +4,7 @@ import { retrieve } from "../src/lib/portfolio-search";
 import { experienceDuration } from "../src/lib/experience-duration";
 import { askPortfolio } from "../src/lib/ask-server";
 import { projects, projectPath } from "../src/data/projects";
+import { experience } from "../src/data/portfolio";
 
 test("Groq generation preserves portfolio sources and falls back when the free quota is exhausted", async () => {
   const env = { ...process.env };
@@ -146,6 +147,25 @@ test("repeated requests for more projects cover the portfolio once and report ex
       seen.push(...titles);
     }
     expect(seen).toHaveLength(projects.length);
+    expect(retrieve(question, seen.slice(-3), language, seen)).toMatchObject({ text: exhausted, sources: [], items: [] });
+  }
+});
+
+test("repeated where-else questions cover past employers once in both languages", () => {
+  const pastEmployers = experience.filter(role => !role.current).map(role => role.company);
+  for (const [question, language, exhausted] of [
+    ["pernah kerja di mana lagi?", "id", "Semua pekerjaan sebelumnya di portofolio sudah ditampilkan."],
+    ["Where else has he worked?", "en", "All previous roles in the portfolio have been shown."],
+  ] as const) {
+    const seen: string[] = [];
+    for (let offset = 0; offset < pastEmployers.length; offset += 3) {
+      const answer = retrieve(question, seen.slice(-3), "en", seen);
+      expect(answer.language).toBe(language);
+      expect(answer.sources.map(source => source.href)).toEqual(["/#experience"]);
+      const titles = answer.items.map(item => item.title);
+      expect(titles).toEqual(pastEmployers.slice(offset, offset + 3));
+      seen.push(...titles);
+    }
     expect(retrieve(question, seen.slice(-3), language, seen)).toMatchObject({ text: exhausted, sources: [], items: [] });
   }
 });
